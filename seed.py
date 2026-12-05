@@ -44,3 +44,4 @@ with app.app_context():
     print("Seeded. Every account's password is: password")
     print("  admin@ams.test | riya@ams.test | karan@ams.test")
     print("  plumber@ams.test | electrician@ams.test | guard@ams.test")
+#Running this will reset the database and create sample users, flats, complaint categories, and a bill for demonstration purposes.
