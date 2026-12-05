@@ -3,7 +3,7 @@
 ## Run it
 ```bash
 pip install -r requirements.txt
-python seed.py          # creates instance/ams.db with demo data (wipes old data!)
+python seed.py          # adds missing demo data to instance/uploads/ams.db without deleting records
 python app.py           # open http://127.0.0.1:5000
 ```
 Every demo account's password is `password`:

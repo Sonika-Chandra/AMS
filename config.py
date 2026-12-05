@@ -9,7 +9,7 @@ INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me")
     SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "AMS_DATABASE_URI", "sqlite:///" + os.path.join(INSTANCE_DIR, "ams.db")
+        "AMS_DATABASE_URI", "sqlite:///" + os.path.join(INSTANCE_DIR, "uploads", "ams.db")
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
