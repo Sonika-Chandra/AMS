@@ -76,7 +76,7 @@ To use another existing SQLite file, set `AMS_DATABASE_URI` in the same terminal
 **PowerShell**
 
 ~~~powershell
-$dbPath = (Resolve-Path '.\instance\ams.db' -ErrorAction Stop).Path.Replace('\', '/')
+$dbPath = (Resolve-Path '.\instance\uploads\ams.db' -ErrorAction Stop).Path.Replace('\', '/')
 $env:AMS_DATABASE_URI = "sqlite:///$dbPath"
 python app.py
 ~~~
@@ -84,10 +84,10 @@ python app.py
 **macOS or Linux**
 
 ~~~bash
-AMS_DATABASE_URI="sqlite:///$PWD/instance/ams.db" python app.py
+AMS_DATABASE_URI="sqlite:///$PWD/instance/uploads/ams.db" python app.py
 ~~~
 
-These examples assume you placed the alternate file at `instance/ams.db`. To restore the default in PowerShell, run `Remove-Item Env:AMS_DATABASE_URI -ErrorAction SilentlyContinue` and restart Flask. Keep working databases with real records and private uploads out of public commits.
+These examples assume you placed the alternate file at `instance/uploads/ams.db`. To restore the default in PowerShell, run `Remove-Item Env:AMS_DATABASE_URI -ErrorAction SilentlyContinue` and restart Flask. Keep working databases with real records and private uploads out of public commits.
 
 ## Main pages
 

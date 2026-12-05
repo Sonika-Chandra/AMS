@@ -3,6 +3,7 @@
 // JavaScript (the server validates everything); JS only makes it nicer.
 
 document.addEventListener("DOMContentLoaded", () => {
+  setupApartmentTheme();
   setupPhotoPreview();
   setupAutoSubmitFilters();
   setupClickableRows();
@@ -566,4 +567,55 @@ function setupCommunityNoticeBoard() {
 
   older.addEventListener("click", () => loadAnnouncements(true));
   loadAnnouncements();
+}
+
+
+// Shared sidebar interactions and responsive table wrappers.
+function setupApartmentTheme() {
+  const name = document.querySelector("[data-apartment-name-endpoint]");
+  if (name) {
+    fetch(name.dataset.apartmentNameEndpoint).then(response => {
+      if (!response.ok || response.redirected) return null;
+      return response.json();
+    }).then(settings => {
+      if (!settings) return;
+      name.textContent = settings.name;
+      document.title = document.title.replace("ABC Apartments", () => settings.name);
+    }).catch(() => {});
+  }
+
+  const rail = document.querySelector(".abc-rail");
+  const toggle = rail?.querySelector(".rail-toggle");
+
+  function setRailOpen(open) {
+    rail.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  }
+
+  if (toggle) {
+    toggle.addEventListener("click", () => setRailOpen(!rail.classList.contains("is-open")));
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && rail.classList.contains("is-open")) {
+        setRailOpen(false);
+        toggle.focus();
+      }
+    });
+    document.addEventListener("pointerdown", event => {
+      if (!rail.contains(event.target)) setRailOpen(false);
+    });
+  }
+
+  for (const table of document.querySelectorAll("main table")) {
+    if (table.parentElement.classList.contains("table-wrap")) continue;
+    const frame = document.createElement("div");
+    frame.className = "table-wrap";
+    table.before(frame);
+    frame.append(table);
+  }
+
+  for (const frame of document.querySelectorAll("main .table-wrap")) {
+    frame.tabIndex = 0;
+    frame.setAttribute("role", "region");
+    frame.setAttribute("aria-label", "Scrollable table");
+  }
 }

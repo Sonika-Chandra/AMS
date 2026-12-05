@@ -3,6 +3,15 @@
 {% block content %}
 {% if current_user.role == 'admin' %}
   <h1>Dashboard</h1>
+  <details class="panel apartment-settings">
+    <summary>Apartment settings</summary>
+    <form method="post" action="{{ url_for('operations.update_apartment_name') }}">
+      <input type="hidden" name="csrf_token" value="{{ apartment_name_csrf }}">
+      <label for="apartment-name">Apartment name</label>
+      <input id="apartment-name" name="apartment_name" value="{{ apartment_name }}" maxlength="80" required>
+      <button type="submit">Save apartment name</button>
+    </form>
+  </details>
   {% include "_admin_dashboard.html" %}
   <h2>Quick links</h2>
   <div class="card-grid">

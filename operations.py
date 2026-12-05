@@ -3,18 +3,67 @@ from hmac import compare_digest
 from pathlib import Path
 from secrets import token_hex
 
-from flask import Blueprint, abort, jsonify, redirect, request, send_from_directory, session, url_for
-from flask_login import current_user
+from flask import Blueprint, abort, flash, jsonify, redirect, request, send_from_directory, session, url_for
+from flask_login import current_user, login_required
 
 from auth.decorators import role_required
 from extensions import db
 from models import Bill, BillItem, BillStatus, Complaint, ComplaintStatus, Flat, Payment
 from models import ROLE_ADMIN, ROLE_GUARD, ROLE_RESIDENT
+from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.exc import IntegrityError
+from models.community import ApartmentSettings
 from models.gate import GateLog, Visitor, utc_now
 
 bp = Blueprint("operations", __name__)
 IST = timezone(timedelta(hours=5, minutes=30))
+
+
+DEFAULT_APARTMENT_NAME = "ABC Apartments"
+APARTMENT_NAME_TOKEN = "apartment_name_csrf"
+
+
+def apartment_name():
+    settings = db.session.get(ApartmentSettings, 1)
+    return settings.name if settings else DEFAULT_APARTMENT_NAME
+
+
+@bp.app_context_processor
+def apartment_brand():
+    context = {"apartment_name": apartment_name()}
+    if request.endpoint == "index" and current_user.is_authenticated and current_user.role == ROLE_ADMIN:
+        if APARTMENT_NAME_TOKEN not in session:
+            session[APARTMENT_NAME_TOKEN] = token_hex(32)
+        context["apartment_name_csrf"] = session[APARTMENT_NAME_TOKEN]
+    return context
+
+
+@bp.get("/apartment/name")
+@login_required
+def apartment_name_data():
+    return jsonify(name=apartment_name())
+
+
+@bp.post("/admin/apartment/name")
+@role_required(ROLE_ADMIN)
+def update_apartment_name():
+    token = session.get(APARTMENT_NAME_TOKEN)
+    supplied = request.form.get("csrf_token", "")
+    if not token or not compare_digest(token.encode(), supplied.encode()):
+        abort(403)
+
+    name = " ".join(request.form.get("apartment_name", "").split())
+    if not 1 <= len(name) <= 80:
+        flash("Enter an apartment name between 1 and 80 characters.", "warning")
+        return redirect(url_for("index"))
+
+    statement = insert(ApartmentSettings).values(id=1, name=name)
+    db.session.execute(statement.on_conflict_do_update(
+        index_elements=[ApartmentSettings.id], set_={"name": name}
+    ))
+    db.session.commit()
+    flash("Apartment name updated.", "success")
+    return redirect(url_for("index"))
 
 
 def local_today():
