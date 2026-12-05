@@ -63,3 +63,89 @@ button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* Community Stats */
+#admin-summary-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+}
+
+#admin-summary-filters label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+#admin-summary-status:empty {
+    display: none;
+}
+
+#admin-summary .summary-bars {
+    padding: 0;
+    list-style: none;
+}
+
+#admin-summary .summary-bars li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+}
+
+#admin-summary .summary-bars meter {
+    width: 100%;
+    min-width: 0;
+    accent-color: var(--accent);
+}
+
+#admin-summary .summary-bars strong {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 420px) {
+    #admin-summary .summary-bars li {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    #admin-summary .summary-bars meter {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+}
+
+/* Community Notice Board */
+#community-notice-board .notice-post time {
+    display: block;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+#community-notice-board .notice-post h3,
+#community-notice-board .notice-message,
+#community-notice-board .notice-attachment {
+    overflow-wrap: anywhere;
+}
+
+#community-notice-board .notice-message {
+    white-space: pre-wrap;
+}
+
+#community-notice-board .notice-attachment {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 0.75rem;
+}
+
+#community-notice-board .notice-attachment img {
+    display: block;
+    max-width: 100%;
+    max-height: 24rem;
+    margin-bottom: 0.25rem;
+    object-fit: contain;
+}

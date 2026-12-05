@@ -20,9 +20,26 @@ def create_app(config_class=Config):
 
     import models  # noqa: F401  (registers all tables)
     from auth import bp as auth_bp
+    from community_notice import create_community_notice
     from maintenance import bp as maintenance_bp          # PERSON 3
+    from models import ROLE_ADMIN
     app.register_blueprint(auth_bp)
     app.register_blueprint(maintenance_bp)                # PERSON 3
+    app.register_blueprint(create_community_notice(
+        admin_role=ROLE_ADMIN
+    ))
+
+    @app.route("/community-stats")
+    @login_required
+    def community_stats_alias():
+        from maintenance.community import community_stats
+        return community_stats()
+
+    @app.route("/community-stats/summary")
+    @login_required
+    def community_stats_summary_alias():
+        from maintenance.community import community_stats_summary
+        return community_stats_summary()
 
     @app.route("/")
     @login_required

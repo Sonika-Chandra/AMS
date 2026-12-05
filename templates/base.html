@@ -21,7 +21,9 @@
         {% if current_user.role in ['resident', 'admin'] %}
           <a href="{{ url_for('maintenance.bill_list') }}">Bills</a>
           <a href="{{ url_for('maintenance.payment_history') }}">Payments</a>
+          <a href="{{ url_for('community_notice.board') }}">Community Notice Board</a>
         {% endif %}
+        <a href="{{ url_for('maintenance.community_stats') }}">Community Stats</a>
       </nav>
       <span class="who">{{ current_user.name }} · {{ current_user.role }}
         <a href="{{ url_for('auth.logout') }}">Log out</a></span>

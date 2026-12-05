@@ -1,15 +1,45 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maintenance announcements | Apartment Maintenance</title>
-<link rel="stylesheet" href="../css/maintenance.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Community Notice Board</title>
+  <link rel="stylesheet" href="/community-notice-board/maintenance.css">
+  <script src="/static/js/maintenance.js" defer></script>
 </head>
 <body>
-<aside class="sidebar"><div class="brand">AM<span> / Maintenance</span></div><p class="nav-label">ADMIN PORTAL</p><nav aria-label="Main navigation"><a href="dashboard.html">Overview</a><a href="staff.html">Maintenance staff</a><a href="announcements.html" aria-current="page">Announcements</a><a href="billing.html">Billing &amp; Payments</a></nav></aside>
-<main><header><p class="eyebrow">APARTMENT MANAGEMENT SYSTEM</p><h1>Maintenance announcements</h1><p>Publish notices about repairs and service interruptions.</p></header>
-<div class="demo">Frontend preview · Sample data only. Forms are not connected to the server.</div>
-<section class="panel"><h2>Publish announcement</h2><form id="announcement-form"><label for="title">Title</label><input id="title" name="title" type="text" required><label for="message">Message</label><textarea id="message" name="message" rows="5" required></textarea><button type="button" disabled>Publish announcement</button></form></section><section class="panel"><h2>Recent notices</h2><article class="notice"><h3>Scheduled water tank cleaning</h3><p>Water supply will be interrupted between 10 AM and 12 PM on the scheduled cleaning day.</p><small>Sample notice</small></article><article class="notice"><h3>Lift servicing</h3><p>Block B lift will undergo routine servicing.</p><small>Sample notice</small></article></section>
-<footer>Apartment Maintenance Management</footer></main>
-</body></html>
+  <aside class="sidebar">
+    <div class="brand">AM<span> / Maintenance</span></div>
+    <nav aria-label="Community navigation">
+      <a href="/">Home</a>
+      <a href="/community-stats">Community Stats</a>
+      <a href="/community-notice-board" aria-current="page">Community Notice Board</a>
+    </nav>
+  </aside>
+  <main id="community-notice-board" data-endpoint="/community-notice-board/announcements">
+    <header><h1>Community Notice Board</h1></header>
+    <section id="notice-composer" class="panel" hidden aria-labelledby="notice-composer-title">
+      <h2 id="notice-composer-title">Publish an announcement</h2>
+      <form id="notice-form" enctype="multipart/form-data">
+        <label for="notice-title">Title</label>
+        <input id="notice-title" name="title" required maxlength="150">
+        <label for="notice-message">Message</label>
+        <textarea id="notice-message" name="message" rows="6" maxlength="10000" required></textarea>
+        <label for="notice-files">Attachments</label>
+        <input id="notice-files" name="attachments" type="file" multiple
+               accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt"
+               aria-describedby="notice-file-help">
+        <small id="notice-file-help">Up to five images, Office files, PDFs, CSVs or text files. Entire post under 5 MB.</small>
+        <button type="submit">Publish announcement</button>
+        <p id="notice-publish-status" role="status" hidden></p>
+      </form>
+    </section>
+    <section aria-labelledby="notice-feed-title">
+      <h2 id="notice-feed-title">Published announcements</h2>
+      <p id="notice-feed-status" role="status">Loading announcements…</p>
+      <div id="notice-feed"></div>
+      <button id="notice-older" type="button" hidden>Load older announcements</button>
+    </section>
+  </main>
+</body>
+</html>

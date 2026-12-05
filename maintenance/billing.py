@@ -198,7 +198,22 @@ def payment_history():
         query = query.where(Bill.flat_id == current_user.flat_id)
     payments = db.session.execute(query).scalars().all()
     total = sum(p.amount_paise for p in payments)
-    return render_template("maintenance/payment_history.html", payments=payments, total=total)
+    collection_totals = {}
+    for payment in payments:
+        for item in payment.bill.items:
+            collection_totals[item.item_type] = (
+                collection_totals.get(item.item_type, 0) + item.amount_paise
+            )
+    collections = [
+        {"purpose": purpose, "amount_paise": amount}
+        for purpose, amount in sorted(collection_totals.items())
+    ]
+    max_collection = max((item["amount_paise"] for item in collections), default=0)
+    for item in collections:
+        item["percent"] = item["amount_paise"] / max_collection * 100 if max_collection else 0
+
+    return render_template("maintenance/payment_history.html", payments=payments, total=total,
+                           collections=collections)
 
 
 @bp.route("/receipts/<int:receipt_id>")

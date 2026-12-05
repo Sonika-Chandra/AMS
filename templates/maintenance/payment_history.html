@@ -9,6 +9,25 @@
   <small>{{ payments | length }} payment{{ '' if payments|length == 1 else 's' }}</small>
 </div>
 
+<section class="panel" aria-labelledby="collections-title">
+  <h2 id="collections-title">Collections by purpose</h2>
+  {% if collections %}
+    <ul class="collection-bars">
+      {% for collection in collections %}
+        <li>
+          <span>{{ collection.purpose }}</span>
+          <span class="collection-bar-track" aria-hidden="true">
+            <span class="collection-bar-fill" style="width: {{ collection.percent }}%"></span>
+          </span>
+          <strong>{{ collection.amount_paise | rupees }}</strong>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">No collections recorded.</p>
+  {% endif %}
+</section>
+
 {% if payments %}
 <table class="table">
   <thead><tr><th>Date</th>{% if current_user.role == 'admin' %}<th>Flat</th>{% endif %}

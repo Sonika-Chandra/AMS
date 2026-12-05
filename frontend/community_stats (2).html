@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Community Stats</title>
+  <link rel="stylesheet" href="/community-stats/maintenance.css">
+  <script src="/static/js/maintenance.js" defer></script>
+</head>
+<body class="community-stats-page">
+  <aside class="sidebar">
+    <div class="brand">AM<span> / Maintenance</span></div>
+    <p class="nav-label">ADMIN PORTAL</p>
+    <nav aria-label="Main navigation">
+      <a href="dashboard.html">Overview</a>
+      <a href="staff.html">Maintenance staff</a>
+      <a href="/community-notice-board">Community Notice Board</a>
+      <a href="billing.html">Billing &amp; Payments</a>
+      <a href="/community-stats" aria-current="page">Community Stats</a>
+    </nav>
+  </aside>
+  <main id="admin-summary" data-endpoint="/community-stats/summary" aria-labelledby="admin-summary-title">
+    <header><h1 id="admin-summary-title">Community Stats</h1></header>
+    <form id="admin-summary-filters" class="panel">
+      <label>Visitor date <input name="day" type="date" required></label>
+      <label>Visitor chart year <input name="year" type="number" min="1" max="9998" required></label>
+      <button type="submit">Update</button>
+    </form>
+    <p id="admin-summary-status" role="status"></p>
+    <div id="admin-summary-results" hidden>
+      <section class="panel" aria-labelledby="community-visitors-title">
+        <h2 id="community-visitors-title">Monthly visits in <span id="admin-summary-year"></span></h2>
+        <ul id="admin-summary-months" class="summary-bars"></ul>
+        <p>Total visits on <span id="admin-summary-day"></span>:
+          <strong id="admin-summary-count"></strong></p>
+      </section>
+      <section class="panel" aria-labelledby="community-collections-title">
+        <h2 id="community-collections-title">Recorded collections by purpose</h2>
+        <p>All time</p>
+        <p id="admin-summary-empty" hidden>No collections recorded.</p>
+        <ul id="admin-summary-collections" class="summary-bars"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
