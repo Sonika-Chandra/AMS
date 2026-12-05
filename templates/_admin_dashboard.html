@@ -1,0 +1,42 @@
+<section id="operations-dashboard" data-endpoint="{{ url_for('operations.dashboard_data') }}">
+  <form id="dashboard-date" class="panel">
+    <label for="visit-day">Visitor date</label>
+    <input id="visit-day" name="day" type="date" required>
+    <button class="btn primary" type="submit">Show visits</button>
+  </form>
+  <p id="dashboard-status" role="status"></p>
+  <div id="dashboard-results" hidden>
+    <dl class="card-grid">
+      <div class="panel"><dt>Total bills</dt><dd id="bill-count"></dd></div>
+      <div class="panel"><dt>Total billed</dt><dd id="billed"></dd></div>
+      <div class="panel"><dt>Total collected</dt><dd id="collected"></dd></div>
+      <div class="panel"><dt>Visits on <span id="selected-day"></span></dt><dd id="visit-count"></dd></div>
+      <div class="panel"><dt>Unpaid flats</dt><dd id="unpaid-count"></dd></div>
+      <div class="panel"><dt>Unresolved complaints</dt><dd id="unresolved-count"></dd></div>
+    </dl>
+    <section class="panel">
+      <h3>Unpaid flats</h3>
+      <p id="unpaid-empty" hidden>All flats are up to date.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Flat</th>
+              <th scope="col">Bills</th>
+              <th scope="col">Amount due</th>
+              <th scope="col">Oldest due date</th>
+            </tr>
+          </thead>
+          <tbody id="unpaid-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel">
+      <h3>Complaint status</h3>
+      <ul id="complaint-chart" class="summary-bars"></ul>
+      <h4>Unresolved complaints</h4>
+      <p id="complaints-empty" hidden>No unresolved complaints.</p>
+      <ul id="complaint-rows"></ul>
+    </section>
+  </div>
+</section>

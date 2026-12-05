@@ -15,7 +15,7 @@ def login():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
         user = db.session.execute(db.select(User).filter_by(email=email)).scalar_one_or_none()
-        if user and user.check_password(password):
+        if user and user.is_active and user.check_password(password):
             login_user(user)
             return redirect(request.args.get("next") or url_for("index"))
         flash("Invalid email or password.", "danger")

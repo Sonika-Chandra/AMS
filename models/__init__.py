@@ -6,3 +6,5 @@ from models.complaint import (  # noqa: F401
 from models.billing import Bill, BillItem, Payment, Receipt, BillStatus, ItemType  # noqa: F401
 from models.community import CommunityEvent, CommunityStall, VisitorCount  # noqa: F401
 from community_notice import CommunityAnnouncement, CommunityAttachment  # noqa: F401
+
+from models.gate import GateLog, Visitor  # noqa: F401

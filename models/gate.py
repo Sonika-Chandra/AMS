@@ -1,0 +1,38 @@
+from datetime import datetime, timezone
+
+from extensions import db
+
+
+def utc_now():
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+class Visitor(db.Model):
+    __tablename__ = "visitors"
+
+    id = db.Column(db.Integer, primary_key=True)
+    visitor_name = db.Column(db.String(100), nullable=False)
+    phone = db.Column(db.String(30))
+    flat_id = db.Column(db.Integer, db.ForeignKey("flats.id"), nullable=False)
+    invited_by_user_id = db.Column(db.Integer, db.ForeignKey("users.id"))
+    purpose = db.Column(db.String(150), nullable=False)
+    expected_at = db.Column(db.DateTime)
+    approval_status = db.Column(db.String(20), nullable=False)
+
+    flat = db.relationship("Flat")
+
+
+class GateLog(db.Model):
+    """One actual visit, with entry and optional exit timestamps in UTC."""
+
+    __tablename__ = "gate_logs"
+    __table_args__ = (db.UniqueConstraint("visitor_id"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    visitor_id = db.Column(db.Integer, db.ForeignKey("visitors.id"), nullable=False)
+    check_in_at = db.Column(db.DateTime, nullable=False, default=utc_now, index=True)
+    check_out_at = db.Column(db.DateTime)
+    checked_in_by_user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    checked_out_by_user_id = db.Column(db.Integer, db.ForeignKey("users.id"))
+
+    visitor = db.relationship("Visitor")

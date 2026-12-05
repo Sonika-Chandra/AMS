@@ -17,6 +17,8 @@ class Flat(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     number = db.Column(db.String(20), unique=True, nullable=False)   # e.g. "A-101"
 
+    is_active = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
+
     residents = db.relationship("User", back_populates="flat")
 
     def __repr__(self):
@@ -31,6 +33,10 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(20), nullable=False, default=ROLE_RESIDENT)
     flat_id = db.Column(db.Integer, db.ForeignKey("flats.id"), nullable=True)
+
+    is_active = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
+    specialization = db.Column(db.String(100))
+    availability_status = db.Column(db.String(30))
 
     flat = db.relationship("Flat", back_populates="residents")
 

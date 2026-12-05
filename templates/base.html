@@ -15,6 +15,9 @@
     <a class="brand" href="{{ url_for('index') }}">AMS</a>
     {% if current_user.is_authenticated %}
       <nav>
+        {% if current_user.role == 'admin' %}
+          <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Dashboard</a>
+        {% endif %}
         {% if current_user.role in ['resident', 'staff', 'admin'] %}
           <a href="{{ url_for('maintenance.complaint_list') }}">Helpdesk</a>
         {% endif %}

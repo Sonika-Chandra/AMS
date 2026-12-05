@@ -4,12 +4,13 @@ from secrets import token_hex
 
 from flask import abort, jsonify, render_template, request, session
 from flask_login import current_user, login_required
-from sqlalchemy import func
 
 from auth.decorators import role_required
 from extensions import db
 from maintenance import bp
-from models import CommunityEvent, CommunityStall, ROLE_ADMIN, VisitorCount
+from models import CommunityEvent, CommunityStall, ROLE_ADMIN
+
+from operations import collections_by_purpose, local_today, visit_count
 
 STATS_CSRF_SESSION_KEY = "community_stats_csrf"
 
@@ -21,24 +22,12 @@ def verify_stats_csrf():
         abort(403)
 
 
-def increment_visitor_count(day):
-    record = db.session.execute(
-        db.select(VisitorCount).where(VisitorCount.visit_date == day)
-    ).scalar_one_or_none()
-    if record:
-        record.count += 1
-    else:
-        db.session.add(VisitorCount(visit_date=day, count=1))
-    db.session.commit()
-
-
 @bp.route("/community-stats")
 @login_required
 def community_stats():
-    increment_visitor_count(date.today())
     if current_user.role == ROLE_ADMIN:
         session.setdefault(STATS_CSRF_SESSION_KEY, token_hex(32))
-    return render_template("community_stats.html", today=date.today())
+    return render_template("community_stats.html", today=local_today())
 
 
 @bp.route("/community-stats/summary")
@@ -47,14 +36,14 @@ def community_stats_summary():
     try:
         day = datetime.strptime(request.args.get("day", ""), "%Y-%m-%d").date()
     except ValueError:
-        day = date.today()
+        day = local_today()
 
     try:
         year = int(request.args.get("year", str(day.year)))
-        if year < 1 or year > 9998:
+        if year < 2 or year > 9998:
             raise ValueError
     except (TypeError, ValueError):
-        year = day.year
+        year = min(max(day.year, 2), 9998)
 
     monthly_counts = []
     for month in range(1, 13):
@@ -63,19 +52,14 @@ def community_stats_summary():
             end = date(year + 1, 1, 1)
         else:
             end = date(year, month + 1, 1)
-        total = db.session.execute(
-            db.select(func.coalesce(func.sum(VisitorCount.count), 0)).where(
-                VisitorCount.visit_date >= start,
-                VisitorCount.visit_date < end,
-            )
-        ).scalar()
-        monthly_counts.append(int(total or 0))
+        monthly_counts.append(visit_count(start, end))
 
-    daily_record = db.session.execute(
-        db.select(VisitorCount).where(VisitorCount.visit_date == day)
-    ).scalar_one_or_none()
+    try:
+        daily_count = visit_count(day, day + timedelta(days=1))
+    except OverflowError:
+        return jsonify(error="Choose a valid visitor date."), 400
 
-    today = date.today()
+    today = local_today()
     upcoming_through = today + timedelta(days=7)
     events = db.session.scalars(
         db.select(CommunityEvent)
@@ -103,7 +87,8 @@ def community_stats_summary():
     return jsonify({
         "day": day.isoformat(),
         "year": year,
-        "daily_count": daily_record.count if daily_record else 0,
+        "daily_count": daily_count,
+        "collections": collections_by_purpose(),
         "monthly_counts": monthly_counts,
         "can_manage": current_user.role == ROLE_ADMIN,
         "csrf_token": (
@@ -143,7 +128,7 @@ def create_community_event():
 
     if not 1 <= len(title) <= 150 or not 1 <= len(details) <= 10000:
         return jsonify(error="Enter a title up to 150 characters and details up to 10,000."), 400
-    if event_date > date.today():
+    if event_date > local_today():
         return jsonify(error="The event date cannot be in the future."), 400
 
     db.session.add(CommunityEvent(title=title, details=details, event_date=event_date))
@@ -165,7 +150,7 @@ def create_community_stall():
 
     if not 1 <= len(title) <= 150 or not 1 <= len(details) <= 10000:
         return jsonify(error="Enter a title up to 150 characters and details up to 10,000."), 400
-    if start_date < date.today():
+    if start_date < local_today():
         return jsonify(error="The stall start date cannot be in the past."), 400
     if end_date < start_date:
         return jsonify(error="The end date must be on or after the start date."), 400

@@ -279,6 +279,22 @@ function setupCommunityStats() {
       renderMonthlyBarChart(panel.querySelector("#admin-summary-months"),
         months.map((label, i) => ({ label, value: summary.monthly_counts[i] })),
       );
+      const collectionList = panel.querySelector("#community-collections-list");
+      if (collectionList) {
+        const amounts = summary.collections;
+        const max = Math.max(1, ...amounts.map(item => item.amount_paise));
+        const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
+        collectionList.replaceChildren(...amounts.map(item => {
+          const row = document.createElement("li");
+          const meter = document.createElement("meter");
+          meter.max = max;
+          meter.value = item.amount_paise;
+          meter.setAttribute("aria-label", item.purpose);
+          row.append(item.purpose, " ", meter, " ", currency.format(item.amount_paise / 100));
+          return row;
+        }));
+        panel.querySelector("#community-collections-empty").hidden = amounts.length > 0;
+      }
       renderEntries(
         panel.querySelector("#community-events-list"),
         summary.events,

@@ -23,7 +23,9 @@ def create_app(config_class=Config):
     from community_notice import create_community_notice
     from maintenance import bp as maintenance_bp          # PERSON 3
     from models import ROLE_ADMIN
+    from operations import bp as operations_bp
     app.register_blueprint(auth_bp)
+    app.register_blueprint(operations_bp)
     app.register_blueprint(maintenance_bp)                # PERSON 3
     app.register_blueprint(create_community_notice(
         admin_role=ROLE_ADMIN

@@ -16,7 +16,7 @@
       <input name="day" type="date" required>
     </label>
     <label>Visitor chart year
-      <input name="year" type="number" min="1" max="9998" required>
+      <input name="year" type="number" min="2" max="9998" required>
     </label>
     <button type="submit">Update</button>
   </form>
@@ -28,6 +28,12 @@
       <h2 id="community-visitors-title">Monthly visits in <span id="admin-summary-year"></span></h2>
       <ul id="admin-summary-months" class="summary-bars monthly-bar-chart"></ul>
       <p>Total visits on <span id="admin-summary-day"></span>: <strong id="admin-summary-count"></strong></p>
+    </section>
+
+    <section class="panel" aria-labelledby="community-collections-title">
+      <h2 id="community-collections-title">All-time collections by purpose</h2>
+      <p id="community-collections-empty" hidden>No collections recorded.</p>
+      <ul id="community-collections-list" class="summary-bars"></ul>
     </section>
 
     <section class="panel community-section" aria-labelledby="community-events-title">

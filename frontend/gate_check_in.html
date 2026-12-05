@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visitor check-in · AMS</title>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <script src="/static/js/operations.js" defer></script>
+</head>
+<body>
+  <aside class="topbar">
+    <strong class="brand">AMS</strong>
+    <nav aria-label="Guard navigation">
+      <a href="/">Home</a>
+      <a href="/gate/check-in" aria-current="page">Visitor check-in</a>
+    </nav>
+  </aside>
+  <main id="operations-gate" class="container" data-endpoint="/gate/check-in/data">
+    <h1>Visitor check-in</h1>
+    <section class="panel">
+      <h2>Expected visitors</h2>
+      <ul id="gate-expected"></ul>
+    </section>
+    <form class="panel">
+      <h2>Walk-in visitor</h2>
+      <label>Visitor name<input name="visitor_name" maxlength="100" required></label>
+      <label>Purpose<input name="purpose" maxlength="150" required></label>
+      <label>Flat<select name="flat_id" required><option value="">Choose a flat</option></select></label>
+      <button type="submit" class="btn primary" disabled>Check in visitor</button>
+    </form>
+    <p role="status"></p>
+    <section class="panel">
+      <h2>Visitors inside</h2>
+      <ul id="gate-inside"></ul>
+    </section>
+  </main>
+</body>
+</html>
