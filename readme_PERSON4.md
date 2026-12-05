@@ -11,7 +11,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Flask uses `instance/ams.db` by default and creates missing tables when it starts. If you're starting a disposable demo from scratch and need sample accounts, run `python seed.py` before starting Flask. **Seeding drops and recreates the tables.** For an existing or supplied database, start Flask directly.
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Flask uses `instance/uploads/ams.db` by default and creates missing tables when it starts. If you're starting a disposable demo from scratch and need sample accounts, run `python seed.py` before starting Flask. **Seeding drops and recreates the tables.** For an existing or supplied database, start Flask directly.
 
 | Role | Demo email |
 |---|---|
