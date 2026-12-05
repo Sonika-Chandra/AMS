@@ -92,6 +92,12 @@ class Complaint(db.Model):
                   if u.status == ComplaintStatus.FIXED and u.photo_filename and u.kind == "update"]
         return proofs[-1] if proofs else None
 
+    @property
+    def completion_update(self):
+        """The newest update that marked this complaint Fixed, or None."""
+        return next((u for u in reversed(self.updates)
+                     if u.status == ComplaintStatus.FIXED and u.kind == "update"), None)
+
     def __repr__(self):
         return f"<Complaint #{self.id} {self.status}>"
 

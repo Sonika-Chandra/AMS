@@ -1,11 +1,12 @@
 # seed.py — sample data so you can demo Person 3's module immediately.
 # Run:  python seed.py      (adds missing sample data without deleting records)
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from app import app
 from extensions import db
 from models import (ROLE_ADMIN, ROLE_GUARD, ROLE_RESIDENT, ROLE_STAFF, Bill, BillItem,
-                    ComplaintCategory, Flat, ItemType, User)
+                    Complaint, ComplaintCategory, ComplaintStatus, ComplaintUpdate,
+                    Flat, ItemType, StaffAssignment, User)
 
 with app.app_context():
     db.create_all()
@@ -59,6 +60,52 @@ with app.app_context():
                       BillItem(item_type=ItemType.WATER, description="Water charges",
                                amount_paise=350_00)]
         db.session.add(old)
+
+    db.session.flush()
+    admin = db.session.execute(
+        db.select(User).filter_by(email="admin@ams.test")
+    ).scalar_one()
+    categories = db.session.execute(
+        db.select(ComplaintCategory).order_by(ComplaintCategory.id)
+    ).scalars().all()
+    staff_members = db.session.execute(
+        db.select(User).where(User.role == ROLE_STAFF).order_by(User.id)
+    ).scalars().all()
+    flat_numbers = list(flats)
+
+    for index, staff in enumerate(staff_members):
+        title = f"Sample completed maintenance job for {staff.name}"
+        exists = db.session.execute(
+            db.select(Complaint.id)
+            .join(StaffAssignment)
+            .where(Complaint.title == title, StaffAssignment.staff_id == staff.id)
+        ).scalar_one_or_none()
+        if exists is not None:
+            continue
+
+        complaint = Complaint(
+            title=title,
+            description="Sample maintenance work completed and checked by the assigned staff member.",
+            status=ComplaintStatus.FIXED,
+            category_id=categories[index % len(categories)].id,
+            flat_id=flats[flat_numbers[index % len(flat_numbers)]].id,
+            raised_by_id=admin.id,
+            resolved_at=datetime.now(),
+        )
+        db.session.add(complaint)
+        db.session.flush()
+        db.session.add(StaffAssignment(
+            complaint_id=complaint.id,
+            staff_id=staff.id,
+            assigned_by_id=admin.id,
+            note="Sample completed job",
+        ))
+        db.session.add(ComplaintUpdate(
+            complaint_id=complaint.id,
+            author_id=staff.id,
+            status=ComplaintStatus.FIXED,
+            message="Job completed: Sample maintenance work completed and checked.",
+        ))
 
     db.session.commit()
     print("Added missing demo data. Existing records and passwords were preserved.")

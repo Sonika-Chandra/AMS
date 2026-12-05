@@ -90,7 +90,9 @@
           </option>
         {% endfor %}
       </select>
-      <input name="note" maxlength="400" placeholder="What was done?">
+      <label class="small" for="status-note">Work completed / update details
+        <input id="status-note" name="note" maxlength="400" placeholder="What was done?">
+      </label>
       <label class="small">Photo <span id="photo-hint" class="muted">(optional)</span>
         <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp">
       </label>

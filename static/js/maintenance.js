@@ -139,8 +139,8 @@ function setupMockPayment() {
   });
 }
 
-// 7. Complaint "Post an update" form: make the photo required when staff
-//    choose Fixed, and the note required for a progress update.
+// 7. Complaint "Post an update" form: require proof and completion details
+//    when staff choose Fixed, and the note for a progress update.
 //    (The server checks the same rules — this just warns earlier.)
 function setupStatusForm() {
   const form = document.getElementById("status-form");
@@ -156,8 +156,9 @@ function setupStatusForm() {
     const progress = select.value === form.dataset.current;
     photo.required = fixing && proofRequired;
     hint.textContent = photo.required ? "(required: proof of fix)" : "(optional)";
-    note.required = progress;
-    note.placeholder = progress ? "What did you do today? (required)" : "What was done?";
+    note.required = progress || (fixing && proofRequired);
+    note.placeholder = progress ? "What did you do today? (required)"
+      : (fixing && proofRequired ? "Describe the work completed (required)" : "What was done?");
   }
   select.addEventListener("change", update);
   update();

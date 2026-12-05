@@ -9,7 +9,7 @@ AMS is a Flask application for running an apartment community. It brings togethe
 | **Administrator** | View total bills and collections, unpaid flats, visitor counts for a selected day, and unresolved complaints. Generate monthly bills, assign maintenance jobs, publish notices with attachments, and manage community events and stalls. |
 | **Resident** | Invite an expected visitor, raise and track a maintenance complaint, view bills for your flat, make a simulated payment, download receipts, and read community notices. |
 | **Security guard** | View expected visitors, record walk-in arrivals, and check visitors in and out. |
-| **Maintenance staff** | View assigned jobs and record progress or a fix. |
+| **Maintenance staff** | View assigned jobs, record progress, and add completion details with photo proof. |
 
 **Community Stats** shows monthly visitor activity, collections by purpose, events, and stalls. Visitor totals count actual check-ins by Indian Standard Time. An invitation or a page refresh adds zero visits.
 
@@ -56,7 +56,7 @@ Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Press **Ctrl+C** in the ter
 
 ## Demo accounts and data
 
-The bundled database contains a fictional year of Bengaluru apartment activity, from **6 December 2025 to 5 December 2026**, plus a few upcoming entries. It includes 1,200 gate check-ins, 73 bills, 59 payments, 36 complaints, and 24 announcements.
+The bundled database contains a fictional year of Bengaluru apartment activity, from **6 December 2025 to 5 December 2026**, plus a few upcoming entries. It includes 1,200 gate check-ins, 73 bills, 59 payments, 40 complaints, and 24 announcements. Each maintenance staff member has a sample completed job visible under **My assigned jobs**.
 
 Use **`password`** as the password for these local demo accounts.
 

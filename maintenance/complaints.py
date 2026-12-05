@@ -223,6 +223,9 @@ def complaint_status(complaint_id):
     if is_progress and len(note) < 5:
         flash("A progress update needs a short note saying what was done.", "danger")
         return back
+    if new_status == ComplaintStatus.FIXED and current_user.role == ROLE_STAFF and len(note) < 5:
+        flash("Describe the work completed in at least 5 characters.", "danger")
+        return back
     if new_status == ComplaintStatus.FIXED and current_user.role == ROLE_STAFF and not has_photo:
         flash("Please attach a photo as proof that it's fixed.", "danger")
         return back
@@ -240,6 +243,8 @@ def complaint_status(complaint_id):
 
     if is_progress:
         message = f"Progress update: {note}"
+    elif new_status == ComplaintStatus.FIXED and current_user.role == ROLE_STAFF:
+        message = f"Job completed: {note}"
     else:
         message = f"Status changed to {new_status}." + (f" {note}" if note else "")
     log_update(complaint, message, photo=photo_name)

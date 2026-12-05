@@ -32,7 +32,9 @@
   <thead>
     <tr><th>#</th><th>Title</th><th>Category</th>
       {% if current_user.role != 'resident' %}<th>Flat</th>{% endif %}
-      <th>Assigned to</th><th>Status</th><th>Raised</th></tr>
+      <th>Assigned to</th><th>Status</th><th>Raised</th>
+      {% if current_user.role == 'staff' %}<th>Job done</th>{% endif %}
+    </tr>
   </thead>
   <tbody>
   {% for c in complaints %}
@@ -44,6 +46,9 @@
       <td>{{ c.assigned_staff.name if c.assigned_staff else '—' }}</td>
       <td>{{ status_badge(c.status) }}{% if c.is_escalated %} <span class="badge badge-escalated">Escalated</span>{% endif %}</td>
       <td>{{ c.created_at.strftime('%d %b %Y') }}</td>
+      {% if current_user.role == 'staff' %}
+        <td>{% if c.status == 'Fixed' and c.completion_update %}{{ c.completion_update.message }}{% else %}—{% endif %}</td>
+      {% endif %}
     </tr>
   {% endfor %}
   </tbody>
