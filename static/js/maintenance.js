@@ -15,6 +15,23 @@ document.addEventListener("DOMContentLoaded", () => {
   setupCommunityNoticeBoard();
 });
 
+function createCommunityIcon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+
+  const paths = name === "delete"
+    ? ["M4 7h16", "M10 11v6", "M14 11v6", "M5 7l1 14h12l1-14", "M9 7V4h6v3"]
+    : ["M12 3v12", "M7 10l5 5 5-5", "M4 19v2h16v-2"];
+  for (const d of paths) {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  return svg;
+}
+
 // 1. Complaint form: preview the photo and catch bad files BEFORE uploading.
 function setupPhotoPreview() {
   const input = document.getElementById("photo-input");
@@ -208,18 +225,39 @@ function setupCommunityStats() {
     }));
   }
 
-  function renderEntries(container, rows, emptyMessage, formatDate) {
+  function renderEntries(container, rows, emptyMessage, formatDate, deleteEndpoint) {
     container.replaceChildren(...rows.map(entry => {
       const article = document.createElement("article");
+      const header = document.createElement("div");
+      const meta = document.createElement("div");
+      const actions = document.createElement("div");
       const title = document.createElement("h3");
       const time = document.createElement("time");
       const details = document.createElement("p");
 
       article.className = "community-entry";
+      header.className = "community-post-header";
+      meta.className = "community-post-meta";
+      actions.className = "community-post-actions";
       title.textContent = entry.title;
       time.textContent = formatDate(entry);
       details.textContent = entry.details;
-      article.append(title, time, details);
+      if (deleteEndpoint && csrfToken) {
+        const remove = document.createElement("button");
+        remove.className = "btn small community-icon-button";
+        remove.type = "button";
+        remove.setAttribute("aria-label", `Delete ${entry.title}`);
+        remove.title = "Delete community post";
+        remove.append(createCommunityIcon("delete"));
+        remove.addEventListener("click", () => {
+          deleteCommunityEntry(`${deleteEndpoint}/${entry.id}`, remove, entry.title);
+        });
+        actions.append(remove);
+      }
+      meta.append(title, time);
+      header.append(meta);
+      if (actions.childElementCount) header.append(actions);
+      article.append(header, details);
       return article;
     }));
     emptyMessage.hidden = rows.length > 0;
@@ -227,6 +265,27 @@ function setupCommunityStats() {
 
   function formatDay(day) {
     return dateFormat.format(new Date(`${day}T00:00:00Z`));
+  }
+
+  async function deleteCommunityEntry(endpoint, button, title) {
+    if (!window.confirm(`Delete "${title}"? This cannot be undone.`)) return;
+    button.disabled = true;
+    status.textContent = "Deleting post…";
+    try {
+      const response = await fetch(endpoint, {
+        method: "DELETE",
+        headers: { "X-CSRF-Token": csrfToken },
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || response.redirected) {
+        throw new Error(result.error || "Could not delete this post. Check your sign-in and try again.");
+      }
+      await loadSummary(new FormData(form));
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
   }
 
   async function submitCommunityEntry(entryForm, endpoint, message) {
@@ -300,18 +359,21 @@ function setupCommunityStats() {
         summary.events,
         panel.querySelector("#community-events-empty"),
         event => `Conducted ${formatDay(event.event_date)}`,
+        summary.can_manage ? panel.dataset.eventsEndpoint : null,
       );
       renderEntries(
         panel.querySelector("#available-stalls-list"),
         summary.available_stalls,
         panel.querySelector("#available-stalls-empty"),
         stall => `Available ${formatDay(stall.start_date)} - ${formatDay(stall.end_date)}`,
+        summary.can_manage ? panel.dataset.stallsEndpoint : null,
       );
       renderEntries(
         panel.querySelector("#upcoming-stalls-list"),
         summary.upcoming_stalls,
         panel.querySelector("#upcoming-stalls-empty"),
         stall => `Available ${formatDay(stall.start_date)} - ${formatDay(stall.end_date)}`,
+        summary.can_manage ? panel.dataset.stallsEndpoint : null,
       );
       results.hidden = false;
       status.textContent = "";
@@ -358,12 +420,17 @@ function setupCommunityNoticeBoard() {
   const publish = form.querySelector("button");
   const dateFormat = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" });
   let csrfToken;
+  let canManage = false;
   let before;
   let requestNumber = 0;
 
   function renderAnnouncement(notice) {
     const article = document.createElement("article");
     article.className = "panel notice-post";
+    const header = document.createElement("div");
+    header.className = "community-post-header";
+    const meta = document.createElement("div");
+    meta.className = "community-post-meta";
     const title = document.createElement("h3");
     title.textContent = notice.title;
     const date = document.createElement("time");
@@ -372,7 +439,33 @@ function setupCommunityNoticeBoard() {
     const message = document.createElement("p");
     message.className = "notice-message";
     message.textContent = notice.message;
-    article.append(title, date, message);
+    meta.append(title, date);
+    header.append(meta);
+
+    const actions = document.createElement("div");
+    actions.className = "community-post-actions";
+    for (const attachment of notice.attachments) {
+      const download = document.createElement("a");
+      download.className = "btn small community-icon-button notice-download";
+      download.href = attachment.url;
+      download.download = attachment.name;
+      download.setAttribute("aria-label", `Download ${attachment.name}`);
+      download.title = `Download ${attachment.name}`;
+      download.append(createCommunityIcon("download"));
+      actions.append(download);
+    }
+    if (canManage) {
+      const remove = document.createElement("button");
+      remove.className = "btn small community-icon-button";
+      remove.type = "button";
+      remove.setAttribute("aria-label", `Delete announcement ${notice.title}`);
+      remove.title = "Delete announcement";
+      remove.append(createCommunityIcon("delete"));
+      remove.addEventListener("click", () => deleteAnnouncement(notice, remove));
+      actions.append(remove);
+    }
+    if (actions.childElementCount) header.append(actions);
+    article.append(header, message);
 
     for (const attachment of notice.attachments) {
       const attachmentItem = document.createElement("div");
@@ -385,15 +478,35 @@ function setupCommunityNoticeBoard() {
         image.loading = "lazy";
         attachmentItem.append(image);
       }
-      const download = document.createElement("a");
-      download.className = "notice-download";
-      download.href = attachment.url;
-      download.download = attachment.name;
-      download.textContent = `Download ${attachment.name}`;
-      attachmentItem.append(download);
+      const name = document.createElement("span");
+      name.className = "notice-attachment-name";
+      name.textContent = attachment.name;
+      attachmentItem.append(name);
       article.append(attachmentItem);
     }
     return article;
+  }
+
+  async function deleteAnnouncement(notice, button) {
+    if (!window.confirm(`Delete "${notice.title}" and its attachments? This cannot be undone.`)) return;
+    button.disabled = true;
+    feedStatus.hidden = false;
+    feedStatus.textContent = "Deleting announcement…";
+    try {
+      const response = await fetch(`${endpoint}/${notice.id}`, {
+        method: "DELETE",
+        headers: { "X-CSRF-Token": csrfToken },
+      });
+      const problem = await response.json().catch(() => ({}));
+      if (!response.ok || response.redirected) {
+        throw new Error(problem.error || "Couldn't delete the announcement. Check your sign-in and try again.");
+      }
+      await loadAnnouncements();
+    } catch (error) {
+      feedStatus.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
   }
 
   async function loadAnnouncements(append = false) {
@@ -409,6 +522,7 @@ function setupCommunityNoticeBoard() {
       const data = await response.json();
       if (id !== requestNumber) return;
       csrfToken = data.csrf_token;
+      canManage = data.can_publish;
       composer.hidden = !data.can_publish;
       if (!append) feed.replaceChildren();
       feed.append(...data.announcements.map(renderAnnouncement));

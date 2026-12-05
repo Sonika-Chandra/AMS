@@ -96,17 +96,20 @@ def community_stats_summary():
             if current_user.role == ROLE_ADMIN else None
         ),
         "events": [{
+            "id": event.id,
             "title": event.title,
             "details": event.details,
             "event_date": event.event_date.isoformat(),
         } for event in events],
         "available_stalls": [{
+            "id": stall.id,
             "title": stall.title,
             "details": stall.details,
             "start_date": stall.start_date.isoformat(),
             "end_date": stall.end_date.isoformat(),
         } for stall in available_stalls],
         "upcoming_stalls": [{
+            "id": stall.id,
             "title": stall.title,
             "details": stall.details,
             "start_date": stall.start_date.isoformat(),
@@ -136,6 +139,16 @@ def create_community_event():
     return jsonify(created=True), 201
 
 
+@bp.delete("/community-stats/events/<int:event_id>")
+@role_required(ROLE_ADMIN)
+def delete_community_event(event_id):
+    verify_stats_csrf()
+    event = db.get_or_404(CommunityEvent, event_id)
+    db.session.delete(event)
+    db.session.commit()
+    return jsonify(deleted=True)
+
+
 @bp.post("/community-stats/stalls")
 @role_required(ROLE_ADMIN)
 def create_community_stall():
@@ -160,3 +173,13 @@ def create_community_stall():
     ))
     db.session.commit()
     return jsonify(created=True), 201
+
+
+@bp.delete("/community-stats/stalls/<int:stall_id>")
+@role_required(ROLE_ADMIN)
+def delete_community_stall(stall_id):
+    verify_stats_csrf()
+    stall = db.get_or_404(CommunityStall, stall_id)
+    db.session.delete(stall)
+    db.session.commit()
+    return jsonify(deleted=True)

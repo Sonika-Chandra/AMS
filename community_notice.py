@@ -46,6 +46,14 @@ class CommunityAttachment(db.Model):
 def create_community_notice(*, admin_role):
     bp = Blueprint("community_notice", __name__, url_prefix="/community-notice-board")
 
+    def verify_admin_request():
+        if current_user.role != admin_role:
+            abort(403)
+        token = session.get("notice_csrf")
+        provided = request.headers.get("X-CSRF-Token", "")
+        if not token or not compare_digest(token.encode(), provided.encode()):
+            abort(403)
+
     @bp.after_request
     def protect_response(response):
         response.cache_control.no_store = True
@@ -77,6 +85,7 @@ def create_community_notice(*, admin_role):
             can_publish=can_publish,
             csrf_token=session.get("notice_csrf") if can_publish else None,
             announcements=[{
+                "id": row.id,
                 "title": row.title,
                 "message": row.message,
                 "published_at": row.published_at.replace(tzinfo=timezone.utc).isoformat(),
@@ -93,12 +102,7 @@ def create_community_notice(*, admin_role):
     @bp.post("/announcements")
     @login_required
     def publish():
-        if current_user.role != admin_role:
-            abort(403)
-        token = session.get("notice_csrf")
-        provided = request.headers.get("X-CSRF-Token", "")
-        if not token or not compare_digest(token.encode(), provided.encode()):
-            abort(403)
+        verify_admin_request()
 
         if request.content_length is not None and request.content_length > MAX_BYTES:
             return jsonify(error="The full post must be under 5 MB."), 413
@@ -130,6 +134,15 @@ def create_community_notice(*, admin_role):
         db.session.add(announcement)
         db.session.commit()
         return jsonify(published=True), 201
+
+    @bp.delete("/announcements/<int:announcement_id>")
+    @login_required
+    def delete_announcement(announcement_id):
+        verify_admin_request()
+        announcement = db.get_or_404(CommunityAnnouncement, announcement_id)
+        db.session.delete(announcement)
+        db.session.commit()
+        return jsonify(deleted=True)
 
     @bp.get("/attachments/<int:attachment_id>")
     @login_required
