@@ -39,6 +39,7 @@
     {% block content %}{% endblock %}
   </main>
 
+  <script src="{{ url_for('static', filename='js/base.js') }}"></script>
   <script src="{{ url_for('static', filename='js/maintenance.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
