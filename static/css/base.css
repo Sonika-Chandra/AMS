@@ -16,16 +16,16 @@ a { color: var(--primary); }
   align-items: stretch;
   gap: 1.5rem;
   padding: 1.5rem 1rem;
-  background: #111827;
-  color: #fff;
+  background: #7e838a;
+  color: #85868a;
   z-index: 100;
 }
-.topbar a { color: #dbe3ff; text-decoration: none; }
-.topbar .brand { font-weight: 700; font-size: 1.15rem; color: #fff; margin-bottom: .5rem; }
+.topbar a { color: #f6f7f9; text-decoration: none; }
+.topbar .brand { font-weight: 700; font-size: 1.15rem; color: #f6f7f9; margin-bottom: .5rem; }
 .topbar nav { display: flex; flex-direction: column; gap: .35rem; }
 .topbar nav a { display: block; padding: .65rem .75rem; border-radius: 7px; }
-.topbar nav a:hover { background: #1f2937; color: #fff; }
-.topbar .who { margin-top: auto; font-size: .9rem; color: #9ca3af; }
+.topbar nav a:hover { background: #c4c9d0; color: #f6f7f9; }
+.topbar .who { margin-top: auto; font-size: .9rem; color: #f6f7f9; }
 .topbar .who a { margin-left: .6rem; }
 .container { max-width: 1050px; margin: 0 0 0 240px; padding: 1.5rem; }
 .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }

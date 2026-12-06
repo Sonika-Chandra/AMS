@@ -314,7 +314,7 @@ button:disabled {
 
 /* Shared apartment theme */
 .abc-theme {
-  --nav: #282c48;
+  --nav: #7e838a;
   --bg: #0b0c18;
   --card: transparent;
   --text: #e7d2ac;
@@ -441,15 +441,17 @@ button:disabled {
   padding: 0 13px;
   gap: 12px;
   background: linear-gradient(var(--nav), var(--nav)) padding-box, var(--metal) border-box;
+  color: var(--bg);
   overflow: hidden;
 }
 
 .abc-theme .abc-rail .rail-action[aria-current="page"] {
-  background: linear-gradient(#3e4568, #3e4568) padding-box, var(--metal) border-box;
+  background: linear-gradient(#c4c9d0, #c4c9d0) padding-box, var(--metal) border-box;
+  color: var(--bg);
 }
 
 .abc-theme .abc-rail .rail-action:is(:hover, :focus-visible) {
-  background: linear-gradient(var(--bg), var(--bg)) padding-box, var(--metal) border-box;
+  background: linear-gradient(#00001f, #00001f) padding-box, var(--metal) border-box;
   color: var(--text);
 }
 
