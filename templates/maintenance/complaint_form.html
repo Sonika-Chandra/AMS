@@ -25,6 +25,11 @@
               placeholder="Where is it, since when, how bad?">{{ form.get('description', '') }}</textarea>
   </label>
 
+  <label>Contact phone (optional, shown only to the assigned staff and admin)
+    <input name="contact_phone" type="tel" maxlength="20" placeholder="e.g. +91 98450 12345"
+           value="{{ form.get('contact_phone', '') }}">
+  </label>
+
   <label>Photo (optional, max 5 MB — JPG, PNG or WEBP)
     <input type="file" name="photo" id="photo-input" accept=".jpg,.jpeg,.png,.webp" data-max-mb="5">
   </label>

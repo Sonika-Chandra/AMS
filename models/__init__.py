@@ -8,3 +8,4 @@ from models.community import CommunityEvent, CommunityStall, VisitorCount  # noq
 from community_notice import CommunityAnnouncement, CommunityAttachment  # noqa: F401
 
 from models.gate import GateLog, Visitor  # noqa: F401
+from models.staff import MaintenanceContact  # noqa: F401  (Person 3: staff dashboard)

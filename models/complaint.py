@@ -38,6 +38,9 @@ class Complaint(db.Model):
     title = db.Column(db.String(120), nullable=False)
     description = db.Column(db.Text, nullable=False)
     photo_filename = db.Column(db.String(255))          # None if no photo attached
+    # Optional number the resident shares for this job; shown only to people
+    # who can see the complaint (their flat, the assigned staff, admins).
+    contact_phone = db.Column(db.String(20))
     status = db.Column(db.String(20), nullable=False, default=ComplaintStatus.PENDING)
 
     category_id = db.Column(db.Integer, db.ForeignKey("complaint_categories.id"), nullable=False)

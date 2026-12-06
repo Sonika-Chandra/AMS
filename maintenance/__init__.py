@@ -7,4 +7,4 @@ from flask import Blueprint
 bp = Blueprint("maintenance", __name__, url_prefix="/maintenance")
 
 # Imported AFTER bp exists, because these files do `from maintenance import bp`.
-from maintenance import complaints, billing, community, utils  # noqa: E402,F401
+from maintenance import complaints, billing, community, staff, utils  # noqa: E402,F401
