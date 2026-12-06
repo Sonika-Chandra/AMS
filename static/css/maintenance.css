@@ -626,3 +626,16 @@ button:disabled {
 .abc-theme .apartment-settings summary { cursor: pointer; font-weight: 750; width: fit-content; }
 .abc-theme .apartment-settings form { margin-top: .85rem; max-width: 34rem; }
 .abc-theme .apartment-settings input { margin-bottom: .5rem; }
+
+.abc-theme .gate-metrics { margin-block: 1rem; }
+.abc-theme .gate-metrics > .panel { margin: 0; }
+.abc-theme .gate-metrics dt { color: var(--muted); font-weight: 700; }
+.abc-theme .gate-metrics dd { margin: .25rem 0 0; font-size: 1.8rem; font-weight: 800; }
+.abc-theme .gate-queue { list-style: none; margin: 0; padding: 0; }
+.abc-theme .gate-queue li { padding: .65rem 0; overflow-wrap: anywhere; }
+.abc-theme .gate-queue li + li { border-top: 1px solid var(--line); }
+.abc-theme .gate-queue p { margin: .25rem 0 .55rem; color: var(--muted); }
+.abc-theme :is(.gate-actions, #gate-history-filter) { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
+.abc-theme #gate-history-filter { margin-bottom: 1rem; }
+.abc-theme #gate-history-filter label { margin: 0; }
+.abc-theme #gate-history-more { margin-top: 1rem; }

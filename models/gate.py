@@ -36,3 +36,16 @@ class GateLog(db.Model):
     checked_out_by_user_id = db.Column(db.Integer, db.ForeignKey("users.id"))
 
     visitor = db.relationship("Visitor")
+
+
+class VisitorPermission(db.Model):
+    """A guard's entry decision for an expected visitor or walk-in."""
+
+    __tablename__ = "visitor_permissions"
+    __table_args__ = (db.CheckConstraint("decision IN ('Granted', 'Denied')",
+                                         name="ck_visitor_permission_decision"),)
+
+    visitor_id = db.Column(db.Integer, db.ForeignKey("visitors.id"), primary_key=True)
+    guard_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    decision = db.Column(db.String(12), nullable=False)
+    decided_at = db.Column(db.DateTime, nullable=False, default=utc_now)

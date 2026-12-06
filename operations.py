@@ -11,9 +11,8 @@ from extensions import db
 from models import Bill, BillItem, BillStatus, Complaint, ComplaintStatus, Flat, Payment
 from models import ROLE_ADMIN, ROLE_GUARD, ROLE_RESIDENT
 from sqlalchemy.dialects.sqlite import insert
-from sqlalchemy.exc import IntegrityError
 from models.community import ApartmentSettings
-from models.gate import GateLog, Visitor, utc_now
+from models.gate import GateLog, Visitor, VisitorPermission, utc_now
 
 bp = Blueprint("operations", __name__)
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -143,7 +142,7 @@ def dashboard_data():
 @bp.get("/gate/check-in")
 @role_required(ROLE_GUARD)
 def check_in_page():
-    return send_from_directory(Path(bp.root_path) / "frontend", "gate_check_in.html")
+    return send_from_directory(Path(bp.root_path) / "frontend", "gate_check_in .html")
 
 
 def visit_token():
@@ -163,53 +162,149 @@ def visitor_fields():
     return tuple(request.form.get(key, "").strip() for key in ("visitor_name", "purpose"))
 
 
+def utc_iso(timestamp):
+    return timestamp.replace(tzinfo=timezone.utc).isoformat() if timestamp else None
+
+
+def gate_queue():
+    return (
+        db.select(Visitor, Flat.number, VisitorPermission.decision)
+        .join(Flat, Flat.id == Visitor.flat_id)
+        .outerjoin(GateLog, GateLog.visitor_id == Visitor.id)
+        .outerjoin(VisitorPermission, VisitorPermission.visitor_id == Visitor.id)
+        .where(Visitor.approval_status.in_(("Approved", "Walk-in")),
+               Flat.is_active, GateLog.id.is_(None))
+    )
+
+
 @bp.get("/gate/check-in/data")
 @role_required(ROLE_GUARD)
 def check_in_data():
     flats = db.session.scalars(db.select(Flat).where(Flat.is_active).order_by(Flat.number))
-    expected = db.session.scalars(
-        db.select(Visitor).join(Flat).outerjoin(GateLog)
-        .where(Visitor.approval_status == "Approved", Flat.is_active, GateLog.id.is_(None))
+    waiting = db.session.execute(
+        gate_queue().where(db.or_(VisitorPermission.decision.is_(None),
+                                 VisitorPermission.decision == "Granted"))
         .order_by(Visitor.id.desc())
     )
-    inside = db.session.scalars(db.select(GateLog).where(GateLog.check_out_at.is_(None))
-                                .order_by(GateLog.check_in_at.desc()))
+    expected = [
+        {"id": visitor.id, "name": visitor.visitor_name, "flat": flat, "purpose": visitor.purpose,
+         "expected_at": utc_iso(visitor.expected_at), "permission": permission or "Pending",
+         "source": "Walk-in" if visitor.approval_status == "Walk-in" else "Resident invite"}
+        for visitor, flat, permission in waiting
+    ]
+    inside = db.session.execute(
+        db.select(GateLog, Visitor.visitor_name, Flat.number)
+        .join(Visitor, Visitor.id == GateLog.visitor_id)
+        .join(Flat, Flat.id == Visitor.flat_id)
+        .where(GateLog.check_out_at.is_(None)).order_by(GateLog.check_in_at.desc())
+    )
+    today = local_today()
     return jsonify(
         csrf_token=visit_token(),
         flats=[{"id": flat.id, "number": flat.number} for flat in flats],
-        expected=[{"id": visitor.id, "name": visitor.visitor_name, "flat": visitor.flat.number}
-                  for visitor in expected],
-        inside=[{"id": log.id, "name": log.visitor.visitor_name, "flat": log.visitor.flat.number}
-                for log in inside],
+        expected=expected,
+        checked_in_today=visit_count(today, today + timedelta(days=1)),
+        inside=[{"id": log.id, "name": name, "flat": flat, "check_in_at": utc_iso(log.check_in_at)}
+                for log, name, flat in inside],
     )
+
+
+@bp.post("/gate/walk-ins")
+@role_required(ROLE_GUARD)
+def register_walk_in():
+    verify_visit_token()
+    name, purpose = visitor_fields()
+    flat_id = request.form.get("flat_id", type=int)
+    flat = db.session.get(Flat, flat_id) if flat_id else None
+    if not 1 <= len(name) <= 100 or not 1 <= len(purpose) <= 150 or not flat or not flat.is_active:
+        return jsonify(error="Enter a visitor name, purpose and active flat."), 400
+    db.session.add(Visitor(visitor_name=name, purpose=purpose, flat_id=flat.id,
+                           approval_status="Walk-in"))
+    db.session.commit()
+    return jsonify(saved=True), 201
+
+
+@bp.post("/gate/visitors/<int:visitor_id>/permission")
+@role_required(ROLE_GUARD)
+def visitor_permission(visitor_id):
+    verify_visit_token()
+    decision = request.form.get("decision")
+    if decision not in ("Granted", "Denied"):
+        return jsonify(error="Choose grant or deny."), 400
+    eligible = gate_queue().where(Visitor.id == visitor_id).exists()
+    candidates = db.select(
+        db.literal(visitor_id), db.literal(current_user.id),
+        db.literal(decision), db.literal(utc_now(), type_=db.DateTime),
+    ).where(eligible)
+    statement = insert(VisitorPermission).from_select(
+        ["visitor_id", "guard_id", "decision", "decided_at"], candidates,
+    ).on_conflict_do_nothing(index_elements=[VisitorPermission.visitor_id])
+    result = db.session.execute(statement)
+    if result.rowcount != 1:
+        db.session.rollback()
+        return jsonify(error="This request already has a decision or is no longer available."), 409
+    db.session.commit()
+    return jsonify(saved=True), 201
 
 
 @bp.post("/gate/check-in/data")
 @role_required(ROLE_GUARD)
 def check_in():
     verify_visit_token()
-    if request.form.get("visitor_id"):
-        visitor_id = request.form.get("visitor_id", type=int)
-        visitor = db.session.get(Visitor, visitor_id) if visitor_id else None
-        if not visitor or visitor.approval_status != "Approved" or not visitor.flat.is_active:
-            return jsonify(error="Choose an approved visitor."), 400
-    else:
-        name, purpose = visitor_fields()
-        flat_id = request.form.get("flat_id", type=int)
-        flat = db.session.get(Flat, flat_id) if flat_id else None
-        if not 1 <= len(name) <= 100 or not 1 <= len(purpose) <= 150 or not flat or not flat.is_active:
-            return jsonify(error="Enter a visitor name, purpose and active flat."), 400
-        visitor = Visitor(visitor_name=name, purpose=purpose, flat_id=flat.id,
-                          approval_status="Walk-in")
-        db.session.add(visitor)
-        db.session.flush()
-    db.session.add(GateLog(visitor_id=visitor.id, checked_in_by_user_id=current_user.id))
-    try:
-        db.session.commit()
-    except IntegrityError:
+    visitor_id = request.form.get("visitor_id", type=int)
+    if not visitor_id:
+        return jsonify(error="Register the visitor and grant entry permission first."), 400
+    eligible = gate_queue().where(Visitor.id == visitor_id, VisitorPermission.decision == "Granted").exists()
+    candidates = db.select(
+        db.literal(visitor_id), db.literal(current_user.id),
+        db.literal(utc_now(), type_=db.DateTime),
+    ).where(eligible)
+    statement = insert(GateLog).from_select(
+        ["visitor_id", "checked_in_by_user_id", "check_in_at"], candidates,
+    ).on_conflict_do_nothing(index_elements=[GateLog.visitor_id])
+    result = db.session.execute(statement)
+    if result.rowcount != 1:
         db.session.rollback()
-        return jsonify(error="That visitor has already been checked in."), 409
+        return jsonify(error="Grant entry permission first, or refresh if the visitor was already checked in."), 409
+    db.session.commit()
     return jsonify(saved=True), 201
+
+
+@bp.get("/gate/history")
+@role_required(ROLE_GUARD)
+def gate_history():
+    before = request.args.get("before", type=int)
+    query = (
+        db.select(GateLog, Visitor.visitor_name, Visitor.purpose, Flat.number, VisitorPermission.decision)
+        .join(Visitor, Visitor.id == GateLog.visitor_id)
+        .join(Flat, Flat.id == Visitor.flat_id)
+        .outerjoin(VisitorPermission, VisitorPermission.visitor_id == Visitor.id)
+    )
+    query_text = request.args.get("q", "").strip()[:100]
+    if query_text:
+        query = query.where(db.or_(Visitor.visitor_name.icontains(query_text, autoescape=True),
+                                   Flat.number.icontains(query_text, autoescape=True)))
+    day_text = request.args.get("day", "")
+    if day_text:
+        try:
+            start = date.fromisoformat(day_text)
+            query = query.where(GateLog.check_in_at >= utc_start(start),
+                                GateLog.check_in_at < utc_start(start + timedelta(days=1)))
+        except (ValueError, OverflowError):
+            return jsonify(error="Choose a valid visit date."), 400
+    if before is not None:
+        cursor = db.session.get(GateLog, before)
+        if cursor is None:
+            return jsonify(error="This history page is no longer available."), 400
+        query = query.where(db.or_(GateLog.check_in_at < cursor.check_in_at,
+            db.and_(GateLog.check_in_at == cursor.check_in_at, GateLog.id < cursor.id)))
+    rows = db.session.execute(query.order_by(GateLog.check_in_at.desc(), GateLog.id.desc()).limit(26)).all()
+    return jsonify(
+        visits=[{"name": name, "purpose": purpose, "flat": flat, "check_in_at": utc_iso(log.check_in_at),
+                 "check_out_at": utc_iso(log.check_out_at), "permission": decision or "Legacy entry"}
+                for log, name, purpose, flat, decision in rows[:25]],
+        before=rows[24][0].id if len(rows) > 25 else None,
+    )
 
 
 @bp.post("/gate/check-out/<int:log_id>")

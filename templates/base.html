@@ -51,7 +51,7 @@
         {% if current_user.role == 'resident' %}
           {{ nav_link('operations.invite_page', 'Invite visitor', 'visitor') }}
         {% elif current_user.role == 'guard' %}
-          {{ nav_link('operations.check_in_page', 'Visitor check-in', 'gate') }}
+          {{ nav_link('operations.check_in_page', 'Guard dashboard', 'gate') }}
         {% endif %}
         {{ nav_link('maintenance.community_stats', 'Community Stats', 'chart', request.endpoint in ['maintenance.community_stats', 'community_stats_alias']) }}
       </nav>

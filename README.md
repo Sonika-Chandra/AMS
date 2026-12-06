@@ -130,3 +130,11 @@ See [Person 3's module guide](README_PERSON3.md) and [Person 4's integration gui
 | Port 5000 is in use | Stop the existing Flask process or run `python -m flask --app app run --port 5001` and open [http://127.0.0.1:5001](http://127.0.0.1:5001). |
 
 AMS is a local prototype with simulated payments and demo credentials. Configure a private `SECRET_KEY`, disable debug mode, and use a production WSGI server before hosting it.
+
+## Guard dashboard
+
+Sign in as a guard and open **Guard dashboard**. Resident invitations and registered walk-ins appear in the arrival queue. Use **Grant entry** or **Deny entry** to record a decision. Use **Check in** when an approved visitor actually arrives and **Check out** when they leave. Granting permission alone adds zero visits to Community Stats.
+
+The **Visitor history** table displays check-in and check-out times in IST. Filter by visitor name, flat, or arrival date, and use **Load older visits** to browse more records.
+
+On startup, AMS adds the `visitor_permissions` table to the configured SQLite database. Existing visits are retained and appear as **Legacy entry** when there is no recorded gate decision. Restart Flask after updating the files. You can use the current database and skip seeding.
