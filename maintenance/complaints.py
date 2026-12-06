@@ -18,6 +18,7 @@ from auth.decorators import role_required
 from extensions import db
 from maintenance import bp
 from maintenance.utils import save_complaint_photo
+from maintenance.staff import clean_phone
 from models import (ROLE_ADMIN, ROLE_RESIDENT, ROLE_STAFF, Complaint,
                     ComplaintCategory, ComplaintStatus, ComplaintUpdate,
                     StaffAssignment, User)
@@ -121,6 +122,10 @@ def complaint_new():
             errors.append("Please describe the issue in at least 10 characters.")
         if category_id is None or db.session.get(ComplaintCategory, category_id) is None:
             errors.append("Choose a valid category.")
+        try:
+            contact_phone = clean_phone(request.form.get("contact_phone"))   # optional
+        except ValueError as e:
+            errors.append(str(e))
 
         photo_name = None
         if not errors:                       # only save the file if the rest is valid
@@ -138,7 +143,8 @@ def complaint_new():
 
         complaint = Complaint(title=title, description=description, category_id=category_id,
                               flat_id=current_user.flat_id, raised_by_id=current_user.id,
-                              photo_filename=photo_name)
+                              photo_filename=photo_name,
+                              contact_phone=contact_phone)
         db.session.add(complaint)
         log_update(complaint, "Complaint raised.")
         db.session.commit()

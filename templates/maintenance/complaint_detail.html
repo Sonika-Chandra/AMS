@@ -34,6 +34,7 @@
       <dt>Category</dt><dd>{{ complaint.category.name }}</dd>
       <dt>Flat</dt><dd>{{ complaint.flat.number }}</dd>
       <dt>Raised by</dt><dd>{{ complaint.raised_by.name }} on {{ complaint.created_at.strftime('%d %b %Y, %I:%M %p') }}</dd>
+      <dt>Contact</dt><dd>{{ complaint.contact_phone or 'No phone shared' }}</dd>
       <dt>Assigned to</dt><dd>{{ complaint.assigned_staff.name if complaint.assigned_staff else 'Not assigned yet' }}</dd>
       <dt>Last progress</dt><dd>{{ complaint.last_progress_at.strftime('%d %b %Y, %I:%M %p') }}</dd>
       {% if complaint.resolved_at %}<dt>Fixed on</dt><dd>{{ complaint.resolved_at.strftime('%d %b %Y, %I:%M %p') }}</dd>{% endif %}
@@ -69,7 +70,7 @@
       <select name="staff_id" required>
         <option value="">— choose staff —</option>
         {% for s in staff_members %}
-          <option value="{{ s.id }}">{{ s.name }}</option>
+          <option value="{{ s.id }}">{{ s.name }}{% if s.availability_status == 'Unavailable' %} (unavailable){% endif %}</option>
         {% endfor %}
       </select>
       <input name="note" maxlength="255" placeholder="Note for staff (optional)">

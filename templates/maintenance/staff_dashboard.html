@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{# PERSON 3 — staff member's own dashboard. Uses only existing classes
+   (card-grid / panel / status / table-wrap) so it matches the admin dashboard. #}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<h1>My dashboard</h1>
+
+{# ---- at a glance: same card pattern as the admin dashboard ---- #}
+<dl class="card-grid">
+  <div class="panel">
+    <dt>Availability</dt>
+    <dd>
+      {% set avail = current_user.availability_status or 'Not set' %}
+      <span class="status {{ 'available' if avail == 'Available' else 'unavailable' }}">{{ avail }}</span>
+    </dd>
+  </div>
+  <div class="panel"><dt>Jobs in progress</dt><dd>{{ working | length }}</dd></div>
+  <div class="panel"><dt>Fixed this month</dt><dd>{{ fixed_this_month }}</dd></div>
+</dl>
+
+{# ---- working on right now ---- #}
+<section class="panel">
+  <h3>Working on now</h3>
+  {% if working %}
+    {% for c in working %}
+      <article>
+        <p><strong><a href="{{ url_for('maintenance.complaint_detail', complaint_id=c.id) }}">#{{ c.id }} · {{ c.title }}</a></strong></p>
+        <dl class="facts">
+          <dt>Flat</dt><dd>{{ c.flat.number }}</dd>
+          <dt>Category</dt><dd>{{ c.category.name }}</dd>
+          <dt>Complaint</dt><dd>{{ c.description }}</dd>
+          <dt>Contact</dt>
+          <dd>{{ c.raised_by.name }}
+            {% if c.contact_phone %} · <a href="tel:{{ c.contact_phone | replace(' ', '') }}">{{ c.contact_phone }}</a>
+            {% else %} · <span class="muted">no phone shared</span>{% endif %}</dd>
+          <dt>Raised</dt><dd>{{ c.created_at.strftime('%d %b %Y, %I:%M %p') }}</dd>
+        </dl>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p>Nothing in progress right now.</p>
+  {% endif %}
+</section>
+
+{# ---- assigned but not started ---- #}
+{% if waiting %}
+<section class="panel">
+  <h3>Assigned to you, not started</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">#</th><th scope="col">Complaint</th><th scope="col">Flat</th><th scope="col">Contact</th></tr></thead>
+      <tbody>
+        {% for c in waiting %}
+          <tr>
+            <td>{{ c.id }}</td>
+            <td><a href="{{ url_for('maintenance.complaint_detail', complaint_id=c.id) }}">{{ c.title }}</a></td>
+            <td>{{ c.flat.number }}</td>
+            <td>{{ c.raised_by.name }}{% if c.contact_phone %} · {{ c.contact_phone }}{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{# ---- set availability ---- #}
+<form class="panel" method="post" action="{{ url_for('maintenance.staff_availability') }}">
+  <h3>Set my availability</h3>
+  <label for="availability">I am</label>
+  <select id="availability" name="availability">
+    {% for choice in choices %}
+      <option {% if current_user.availability_status == choice %}selected{% endif %}>{{ choice }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn primary" type="submit">Save</button>
+</form>
+
+{# ---- maintenance board contact ---- #}
+<section class="panel">
+  <h3>Maintenance board contact</h3>
+  {% if contact and (contact.name or contact.phone or contact.email) %}
+    <dl class="facts">
+      {% if contact.name %}<dt>Name</dt><dd>{{ contact.name }}</dd>{% endif %}
+      {% if contact.phone %}<dt>Phone</dt><dd><a href="tel:{{ contact.phone | replace(' ', '') }}">{{ contact.phone }}</a></dd>{% endif %}
+      {% if contact.email %}<dt>Email</dt><dd><a href="mailto:{{ contact.email }}">{{ contact.email }}</a></dd>{% endif %}
+    </dl>
+  {% else %}
+    <p>Not added yet. Ask the admin to add it on their dashboard.</p>
+  {% endif %}
+</section>
+{% endblock %}

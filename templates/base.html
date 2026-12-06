@@ -39,7 +39,7 @@
         <span class="rail-label">Menu</span>
       </button>
       <nav aria-label="Main navigation">
-        {{ nav_link('index', 'Dashboard' if current_user.role == 'admin' else 'Home', 'home', request.endpoint == 'index') }}
+        {{ nav_link('index', 'Dashboard' if current_user.role == 'admin' else 'Home', 'home', request.endpoint in ['index', 'maintenance.staff_dashboard']) }}
         {% if current_user.role in ['resident', 'staff', 'admin'] %}
           {{ nav_link('maintenance.complaint_list', 'Helpdesk', 'help', (request.endpoint or '').startswith('maintenance.complaint_')) }}
         {% endif %}

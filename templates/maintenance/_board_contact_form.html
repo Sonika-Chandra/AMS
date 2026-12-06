@@ -1,0 +1,15 @@
+{# PERSON 3 — admin form for the maintenance board contact shown on staff dashboards.
+   Included on the admin home page, styled like the existing "Apartment settings" panel. #}
+{% set contact = maintenance_contact() %}
+<details class="panel apartment-settings">
+  <summary>Maintenance board contact</summary>
+  <form method="post" action="{{ url_for('maintenance.board_contact_update') }}">
+    <label for="board-name">Name</label>
+    <input id="board-name" name="name" maxlength="100" value="{{ contact.name if contact and contact.name else '' }}">
+    <label for="board-phone">Phone</label>
+    <input id="board-phone" name="phone" type="tel" maxlength="20" value="{{ contact.phone if contact and contact.phone else '' }}">
+    <label for="board-email">Email</label>
+    <input id="board-email" name="email" type="email" maxlength="120" value="{{ contact.email if contact and contact.email else '' }}">
+    <button type="submit">Save contact</button>
+  </form>
+</details>
