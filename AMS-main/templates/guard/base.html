@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Guard dashboard{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/guard.css') }}">
+<h1>Guard dashboard</h1>
+<nav class="guard-tabs" aria-label="Guard dashboard sections">
+  {% for endpoint, label in [
+    ('operations.check_in_page', 'Gate & Visitors'),
+    ('operations.patrols', 'Patrolling & Surveillance'),
+    ('operations.emergencies', 'Emergency Response')
+  ] %}
+    <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+{% block guard_content %}{% endblock %}
+{% endblock %}

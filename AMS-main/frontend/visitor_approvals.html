@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visitor approvals · AMS</title>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/maintenance.css">
+  <script src="/static/js/operations.js" defer></script>
+</head>
+<body class="abc-theme">
+  <main id="visitor-approvals" class="container" data-endpoint="/visitors/approvals/data">
+    <header class="abc-masthead">
+      <p class="abc-name" data-apartment-name-endpoint="/apartment/name">ABC Apartments</p>
+      <nav aria-label="Visitor navigation"><a href="/">Home</a> · <a href="/visitors/invite">Invite a visitor</a></nav>
+    </header>
+    <h1>Visitor approvals</h1>
+    <section class="panel">
+      <h2>Pending requests for your flat</h2>
+      <button class="btn" type="button" id="approvals-refresh">Refresh requests</button>
+      <p role="status"></p>
+      <ul class="gate-queue" id="approval-requests"></ul>
+    </section>
+  </main>
+  <script src="/static/js/maintenance.js" defer></script>
+</body>
+</html>

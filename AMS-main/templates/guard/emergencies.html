@@ -1,0 +1,36 @@
+{% extends "guard/base.html" %}
+{% from "guard/_forms.html" import report_form, pagination %}
+{% block title %}Emergency Response{% endblock %}
+{% block guard_content %}
+{{ report_form("Log an emergency incident", types, "Incident description", "Log incident", csrf_token) }}
+<section aria-labelledby="incident-history">
+  <h2 id="incident-history">Incidents</h2>
+  {% for record in records.items %}
+    <article class="panel guard-log">
+      <h3>{{ record.location }} · {{ record.kind }}</h3>
+      <div><strong>{{ record.status }}</strong> · {{ log_time(record.reported_at) }} · {{ record.reported_by.name }}</div>
+      <p>{{ record.details }}</p>
+      {% if record.response_at %}
+        <div><strong>Response started</strong> · {{ log_time(record.response_at) }}</div>
+        <p>{{ record.response_notes }}</p>
+      {% endif %}
+      {% if record.resolved_at %}
+        <div><strong>Resolved</strong> · {{ log_time(record.resolved_at) }}</div>
+        <p>{{ record.resolution_notes }}</p>
+      {% else %}
+        <form method="post" action="{{ url_for('operations.update_emergency', incident_id=record.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label>Action taken <textarea name="notes" rows="2" maxlength="1200" required></textarea></label>
+          {% if record.status == 'Open' %}
+            <button class="btn" name="action" value="respond">Mark responding</button>
+          {% endif %}
+          <button class="btn" name="action" value="resolve">Mark resolved</button>
+        </form>
+      {% endif %}
+    </article>
+  {% else %}
+    <p>No incidents on this page.</p>
+  {% endfor %}
+  {{ pagination(records, 'operations.emergencies') }}
+</section>
+{% endblock %}

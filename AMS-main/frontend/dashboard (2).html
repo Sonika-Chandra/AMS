@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintenance overview | Apartment Maintenance</title>
+<link rel="stylesheet" href="../css/maintenance.css">
+</head>
+<body>
+<aside class="sidebar"><div class="brand">AM<span> / Maintenance</span></div><p class="nav-label">ADMIN PORTAL</p>
+<nav aria-label="Main navigation"><a href="dashboard.html" aria-current="page">Overview</a><a href="staff.html">Maintenance staff</a><a href="/community-notice-board">Community Notice Board</a> <a href="billing.html">Billing &amp; Payments</a><a href="/community-stats">Community Stats</a></nav></aside>
+<main><header><p class="eyebrow">APARTMENT MANAGEMENT SYSTEM</p><h1>Maintenance overview</h1><p>
+    Monitor repair activity, maintenance bills and payment collections.
+</p></header>
+<div class="demo">Frontend preview · Sample data only. Forms are not connected to the server.</div>
+<!-- Billing Overview -->
+
+<div class="section-head">
+
+    <h2>Billing Overview</h2>
+
+    <a href="billing.html">Manage billing</a>
+
+</div>
+
+<section class="stats">
+
+    <article class="panel stat">
+        <p>Total billed amount</p>
+        <strong id="dashboardTotalBilled">--</strong>
+    </article>
+
+    <article class="panel stat">
+        <p>Total collections</p>
+        <strong id="dashboardCollections">--</strong>
+    </article>
+
+    <article class="panel stat">
+        <p>Outstanding dues</p>
+        <strong id="dashboardOutstanding">--</strong>
+    </article>
+
+    <article class="panel stat">
+        <p>Unpaid flats</p>
+        <strong id="dashboardUnpaidFlats">--</strong>
+    </article>
+
+</section>
+
+<!-- Recent Payments -->
+
+<section class="panel">
+
+    <div class="section-head">
+
+        <h2>Recent Payments</h2>
+
+        <a href="billing.html">View all payments</a>
+
+    </div>
+
+    <p id="dashboardBillingMessage" role="status"></p>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Payment ID</th>
+                    <th>Flat Number</th>
+                    <th>Amount</th>
+                    <th>Payment Date</th>
+                </tr>
+            </thead>
+
+            <tbody id="recentPaymentsTable">
+                <tr>
+                    <td colspan="4">Loading payments...</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+            <footer>Apartment Maintenance Management</footer></main>
+</body></html>

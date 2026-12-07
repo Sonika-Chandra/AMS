@@ -1,0 +1,59 @@
+{% extends "guard/base.html" %}
+{% block guard_content %}
+<section id="operations-gate" data-endpoint="{{ url_for('operations.check_in_data') }}">
+    <dl class="card-grid gate-metrics">
+      <div class="panel"><dt>Pending decisions</dt><dd id="gate-pending-count">—</dd></div>
+      <div class="panel"><dt>Approved arrivals</dt><dd id="gate-approved-count">—</dd></div>
+      <div class="panel"><dt>Currently inside</dt><dd id="gate-inside-count">—</dd></div>
+      <div class="panel"><dt>Check-ins today</dt><dd id="gate-today-count">—</dd></div>
+    </dl>
+    <p id="gate-status" role="status"></p>
+    <p id="gate-notification" role="status"></p>
+    <div class="gate-panels">
+      <section class="panel">
+        <h2>Arrivals and decisions</h2>
+        <button type="button" class="btn small" id="gate-refresh">Refresh decisions</button>
+        <ul class="gate-queue" id="gate-expected"></ul>
+      </section>
+      <form class="panel" id="gate-walk-in">
+        <h2>Register a walk-in</h2>
+        <label>Visitor name<input name="visitor_name" maxlength="100" required></label>
+        <label>Purpose<input name="purpose" maxlength="150" required></label>
+        <label>Flat<select name="flat_id" required><option value="">Choose a flat</option></select></label>
+        <label>Visitor category
+          <select name="category" required>
+            <option value="">Choose a category</option>
+            <option>Guest</option><option>Delivery</option><option>Service</option><option>Other</option>
+          </select>
+        </label>
+        <label>Photograph (optional)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+        <button type="submit" class="btn primary" disabled>Request resident approval</button>
+      </form>
+      <section class="panel">
+        <h2>Visitors inside</h2>
+        <ul class="gate-queue" id="gate-inside"></ul>
+      </section>
+    </div>
+    <section class="panel">
+      <h2>Visitor history</h2>
+      <form id="gate-history-filter">
+        <label>Name or flat<input name="q" type="search" maxlength="100"></label>
+        <label>Check-in date (IST)<input name="day" type="date"></label>
+        <button type="submit">Filter history</button>
+        <button type="reset">Clear filters</button>
+      </form>
+      <p id="gate-history-status" role="status"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Visitor</th><th scope="col">Flat</th><th scope="col">Purpose</th>
+            <th scope="col">Decision</th><th scope="col">Check-in (IST)</th><th scope="col">Check-out (IST)</th></tr></thead>
+          <tbody id="gate-history-rows"></tbody>
+        </table>
+      </div>
+      <button id="gate-history-more" type="button" hidden>Load older visits</button>
+    </section>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/operations.js') }}" defer></script>
+{% endblock %}

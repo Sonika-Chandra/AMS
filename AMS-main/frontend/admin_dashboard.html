@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin dashboard · AMS</title>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/maintenance.css">
+  <script src="/static/js/operations.js" defer></script>
+</head>
+<body>
+  <aside class="topbar">
+    <strong class="brand">AMS</strong>
+    <nav aria-label="Admin navigation">
+      <a href="/">Home</a>
+      <a href="/admin/dashboard" aria-current="page">Admin dashboard</a>
+      <a href="/maintenance/bills">Bills</a>
+      <a href="/maintenance/payments">Payments</a>
+      <a href="/maintenance/complaints">Complaints</a>
+      <a href="/community-stats">Community Stats</a>
+      <a href="/community-notice-board">Community Notice Board</a>
+    </nav>
+  </aside>
+  <main id="operations-dashboard" class="container" data-endpoint="/admin/dashboard/data">
+    <h1>Admin dashboard</h1>
+    <form id="dashboard-date" class="panel">
+      <label for="visit-day">Visitor date</label>
+      <input id="visit-day" name="day" type="date" required>
+      <button class="btn primary" type="submit">Show visits</button>
+    </form>
+    <p id="dashboard-status" role="status"></p>
+    <div id="dashboard-results" hidden>
+      <dl class="card-grid">
+        <div class="panel"><dt>Total bills</dt><dd id="bill-count"></dd></div>
+        <div class="panel"><dt>Total billed</dt><dd id="billed"></dd></div>
+        <div class="panel"><dt>Total collected</dt><dd id="collected"></dd></div>
+        <div class="panel"><dt>Visits on <span id="selected-day"></span></dt><dd id="visit-count"></dd></div>
+        <div class="panel"><dt>Unpaid flats</dt><dd id="unpaid-count"></dd></div>
+        <div class="panel"><dt>Unresolved complaints</dt><dd id="unresolved-count"></dd></div>
+      </dl>
+      <section class="panel">
+        <h2>Unpaid flats</h2>
+        <p id="unpaid-empty" hidden>All flats are up to date.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Flat</th><th scope="col">Bills</th><th scope="col">Amount due</th><th scope="col">Oldest due date</th></tr></thead>
+          <tbody id="unpaid-rows"></tbody>
+        </table></div>
+      </section>
+      <section class="panel">
+        <h2>Complaint status</h2>
+        <ul id="complaint-chart" class="summary-bars"></ul>
+        <h3>Unresolved complaints</h3>
+        <p id="complaints-empty" hidden>No unresolved complaints.</p>
+        <ul id="complaint-rows"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

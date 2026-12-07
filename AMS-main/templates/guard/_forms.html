@@ -1,0 +1,25 @@
+{% macro report_form(title, types, note_label, submit_label, csrf_token) %}
+<form method="post" class="panel">
+  <h2>{{ title }}</h2>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Type
+    <select name="kind" required>
+      <option value="">Select a type</option>
+      {% for kind in types %}<option>{{ kind }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Location <input name="location" maxlength="120" required></label>
+  <label>{{ note_label }} <textarea name="notes" rows="3" maxlength="1200" required></textarea></label>
+  <button class="btn primary" type="submit">{{ submit_label }}</button>
+</form>
+{% endmacro %}
+
+{% macro pagination(records, endpoint) %}
+{% if records.pages > 1 %}
+<nav aria-label="Log pages">
+  {% if records.has_prev %}<a class="btn" href="{{ url_for(endpoint, page=records.prev_num) }}">Previous</a>{% endif %}
+  <span>Page {{ records.page }} of {{ records.pages }}</span>
+  {% if records.has_next %}<a class="btn" href="{{ url_for(endpoint, page=records.next_num) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

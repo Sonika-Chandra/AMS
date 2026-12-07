@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invite a visitor · ABC Apartments</title>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <script src="/static/js/operations.js" defer></script>
+  <link rel="stylesheet" href="/static/css/maintenance.css">
+  <script src="/static/js/maintenance.js" defer></script>
+</head>
+<body class="abc-theme has-rail">
+  <aside class="topbar abc-rail" aria-label="Sidebar">
+    <button type="button" class="rail-action rail-toggle" aria-label="Toggle navigation labels" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg><span class="rail-label">Menu</span>
+    </button>
+    <nav aria-label="Main navigation">
+      <a class="rail-action" href="/" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6" /></svg><span class="rail-label">Home</span></a>
+      <a class="rail-action" href="/visitors/invite" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3" /><path d="M3 20v-3a6 6 0 0 1 12 0v3m1-9h6m-3-3v6" /></svg><span class="rail-label">Invite a visitor</span></a>
+      <a class="rail-action" href="/community-stats" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 16v-4m5 4V8m5 8V5" /></svg><span class="rail-label">Community Stats</span></a>
+    </nav>
+    <div class="rail-footer"><a class="rail-action" href="/logout" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4v16h7m-2-8h12m-4-4 4 4-4 4" /></svg><span class="rail-label">Log out</span></a></div>
+  </aside>
+  <main id="operations-invite" class="container" data-endpoint="/visitors/invite/data">
+    <header class="abc-masthead"><p class="abc-name" data-apartment-name-endpoint="/apartment/name">ABC Apartments</p></header>
+    <h1>Invite a visitor</h1>
+    <p><a href="/visitors/approvals">Visitor approvals</a></p>
+    <form class="panel">
+      <label>Visitor name<input name="visitor_name" maxlength="100" required></label>
+      <label>Purpose<input name="purpose" maxlength="150" required></label>
+      <label>Phone (optional)<input type="tel" name="phone" maxlength="30"></label>
+      <label>Expected arrival in IST (optional)<input type="datetime-local" name="expected_at"></label>
+      <button type="submit" class="btn primary" disabled>Register visitor</button>
+    </form>
+    <p role="status"></p>
+  </main>
+</body>
+</html>

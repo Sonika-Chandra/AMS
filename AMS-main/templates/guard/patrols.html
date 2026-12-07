@@ -1,0 +1,19 @@
+{% extends "guard/base.html" %}
+{% from "guard/_forms.html" import report_form, pagination %}
+{% block title %}Patrolling & Surveillance{% endblock %}
+{% block guard_content %}
+{{ report_form("Record a patrol or observation", types, "Observations and follow-up", "Save log", csrf_token) }}
+<section aria-labelledby="patrol-history">
+  <h2 id="patrol-history">Patrol and surveillance history</h2>
+  {% for record in records.items %}
+    <article class="panel guard-log">
+      <h3>{{ record.location }} · {{ record.kind }}</h3>
+      <div>{{ log_time(record.logged_at) }} · {{ record.guard.name }}</div>
+      <p>{{ record.notes }}</p>
+    </article>
+  {% else %}
+    <p>No records on this page.</p>
+  {% endfor %}
+  {{ pagination(records, 'operations.patrols') }}
+</section>
+{% endblock %}
