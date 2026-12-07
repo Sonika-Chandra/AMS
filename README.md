@@ -8,7 +8,7 @@ AMS is a Flask application for running an apartment community. It brings togethe
 |---|---|
 | **Administrator** | View total bills and collections, unpaid flats, visitor counts for a selected day, and unresolved complaints. Generate monthly bills, assign maintenance jobs, publish notices with attachments, and manage community events and stalls. |
 | **Resident** | Invite an expected visitor, raise and track a maintenance complaint, view bills for your flat, make a simulated payment, download receipts, and read community notices. |
-| **Security guard** | View expected visitors, record walk-in arrivals, and check visitors in and out. |
+| **Security guard** | View expected visitors, request resident approval for walk-ins, and check visitors in and out. |
 | **Maintenance staff** | View assigned jobs, record progress, and add completion details with photo proof. |
 
 **Community Stats** shows monthly visitor activity, collections by purpose, events, and stalls. Visitor totals count actual check-ins by Indian Standard Time. An invitation or a page refresh adds zero visits.
@@ -63,8 +63,8 @@ Use **`password`** as the password for these local demo accounts.
 | Role | Email | What to try |
 |---|---|---|
 | Admin | `admin@ams.test` | Open the dashboard and Community Stats. Select 5 December 2026 for daily activity or 2026 for monthly activity. |
-| Resident | `nh26-riya@ams.test` | Open the demo flat's bills and complaints, invite a visitor, or view the notice board. |
-| Guard | `guard@ams.test` | Open Visitor check-in to see expected visitors and record an arrival or departure. |
+| Resident | `nh26-riya@ams.test` | Review walk-in requests for the demo flat, invite a visitor, or view bills and notices. |
+| Guard | `guard@ams.test` | Register a walk-in on the guard home dashboard, see the resident’s decision, and record entry and exit. |
 | Staff | `nh26-plumber@ams.test` | Open My assigned jobs to see the sample maintenance assignments. |
 
 ## SQLite setup
@@ -97,6 +97,7 @@ These examples assume you placed the alternate file at `instance/uploads/ams.db`
 | `/` | Role-specific home page, including the admin overview |
 | `/admin/dashboard` | Redirects admins to the dashboard on the home page |
 | `/visitors/invite` | Resident visitor invitation |
+| `/visitors/approvals` | Resident decisions for walk-ins at their flat |
 | `/gate/check-in` | Guard check-in and check-out |
 | `/maintenance/complaints` | Helpdesk and assigned jobs |
 | `/maintenance/bills` | Bills and simulated payments |
@@ -133,8 +134,16 @@ AMS is a local prototype with simulated payments and demo credentials. Configure
 
 ## Guard dashboard
 
-Sign in as a guard and open **Guard dashboard**. Resident invitations and registered walk-ins appear in the arrival queue. Use **Grant entry** or **Deny entry** to record a decision. Use **Check in** when an approved visitor actually arrives and **Check out** when they leave. Granting permission alone adds zero visits to Community Stats.
+The **Guard dashboard** is the guard’s home screen. To demo a walk-in with the bundled database, sign in as `guard@ams.test` and register a visitor for **NH26-A-101**, the flat assigned to `nh26-riya@ams.test`. Include a name, purpose and category. A JPEG, PNG or WebP photo is optional.
 
-The **Visitor history** table displays check-in and check-out times in IST. Filter by visitor name, flat, or arrival date, and use **Load older visits** to browse more records.
+In a separate browser profile or private window, sign in as the resident, open **Visitor approvals**, and select **Accept** or **Reject**. Requests appear in the app. The open approvals page and guard dashboard update automatically. The guard receives an on-screen message when the resident responds. An accepted walk-in gets a single-use, eight-digit passcode valid for 30 minutes. Confirm it to record entry, then use **Check out** when the visitor leaves. The guard can renew an expired pass before entry.
 
-On startup, AMS adds the `visitor_permissions` table to the configured SQLite database. Existing visits are retained and appear as **Legacy entry** when there is no recorded gate decision. Restart Flask after updating the files. You can use the current database and skip seeding.
+For an existing resident invitation, click **Request resident approval** when the visitor arrives. The resident’s decision is required before entry. The **Visitor history** table displays decisions and entry and exit times in IST. Filter by visitor name, flat, or entry date, and use **Load older visits** to browse older records. Recent rejection decisions appear in the arrivals list. Community Stats counts actual check-ins.
+
+On startup, AMS adds any missing gate tables to the configured SQLite database. Existing visits are retained, and older entries without a recorded decision display **Legacy entry**. With the bundled database, you can sign in without running the seed script.
+
+### Guard dashboard tabs
+
+- **Gate & Visitors** contains registration, resident approval, check-in, checkout, and visitor history.
+- **Patrolling & Surveillance** records patrol rounds and manual surveillance observations with the location, notes, guard and timestamp.
+- **Emergency Response** logs incidents separately, with status updates and notes for responding and resolution. It is an internal incident log and does not contact emergency services.

@@ -22,7 +22,7 @@ def create_app(config_class=Config):
     from auth import bp as auth_bp
     from community_notice import create_community_notice
     from maintenance import bp as maintenance_bp          # PERSON 3
-    from models import ROLE_ADMIN
+    from models import ROLE_ADMIN, ROLE_GUARD
     from operations import bp as operations_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(operations_bp)
@@ -46,6 +46,8 @@ def create_app(config_class=Config):
     @app.route("/")
     @login_required
     def index():
+        if current_user.role == ROLE_GUARD:
+            return redirect(url_for("operations.check_in_page"))
         return render_template("home.html")
 
     @app.errorhandler(413)                                # PERSON 3: upload too big

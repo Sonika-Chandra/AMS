@@ -49,3 +49,20 @@ class VisitorPermission(db.Model):
     guard_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     decision = db.Column(db.String(12), nullable=False)
     decided_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+
+
+class VisitorApproval(db.Model):
+    """A resident decision requested by a guard for a walk-in."""
+
+    __tablename__ = "visitor_approvals"
+
+    visitor_id = db.Column(db.Integer, db.ForeignKey("visitors.id"), primary_key=True)
+    requested_by_user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    requested_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+    category = db.Column(db.String(20), nullable=False)
+    photo = db.deferred(db.Column(db.LargeBinary))
+    decision = db.Column(db.String(10), nullable=False, default="Pending")
+    decided_by_user_id = db.Column(db.Integer, db.ForeignKey("users.id"))
+    decided_at = db.Column(db.DateTime)
+    passcode = db.Column(db.String(8))
+    pass_expires_at = db.Column(db.DateTime)

@@ -3,12 +3,12 @@ from hmac import compare_digest
 from secrets import token_hex
 
 from flask import abort, jsonify, render_template, request, session
-from flask_login import current_user, login_required
+from flask_login import current_user
 
 from auth.decorators import role_required
 from extensions import db
 from maintenance import bp
-from models import CommunityEvent, CommunityStall, ROLE_ADMIN
+from models import CommunityEvent, CommunityStall, ROLE_ADMIN, ROLE_RESIDENT, ROLE_STAFF
 
 from operations import collections_by_purpose, local_today, visit_count
 
@@ -23,7 +23,7 @@ def verify_stats_csrf():
 
 
 @bp.route("/community-stats")
-@login_required
+@role_required(ROLE_ADMIN, ROLE_RESIDENT, ROLE_STAFF)
 def community_stats():
     if current_user.role == ROLE_ADMIN:
         session.setdefault(STATS_CSRF_SESSION_KEY, token_hex(32))
@@ -31,7 +31,7 @@ def community_stats():
 
 
 @bp.route("/community-stats/summary")
-@login_required
+@role_required(ROLE_ADMIN, ROLE_RESIDENT, ROLE_STAFF)
 def community_stats_summary():
     try:
         day = datetime.strptime(request.args.get("day", ""), "%Y-%m-%d").date()

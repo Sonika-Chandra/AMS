@@ -50,10 +50,13 @@
         {% endif %}
         {% if current_user.role == 'resident' %}
           {{ nav_link('operations.invite_page', 'Invite visitor', 'visitor') }}
+          {{ nav_link('operations.approvals_page', 'Visitor approvals', 'visitor') }}
         {% elif current_user.role == 'guard' %}
-          {{ nav_link('operations.check_in_page', 'Guard dashboard', 'gate') }}
+          {{ nav_link('operations.check_in_page', 'Guard dashboard', 'gate', request.endpoint in ['operations.check_in_page', 'operations.patrols', 'operations.emergencies']) }}
         {% endif %}
-        {{ nav_link('maintenance.community_stats', 'Community Stats', 'chart', request.endpoint in ['maintenance.community_stats', 'community_stats_alias']) }}
+        {% if current_user.role != 'guard' %}
+          {{ nav_link('maintenance.community_stats', 'Community Stats', 'chart', request.endpoint in ['maintenance.community_stats', 'community_stats_alias']) }}
+        {% endif %}
       </nav>
       <div class="rail-footer">{{ nav_link('auth.logout', 'Log out', 'logout') }}</div>
     </aside>

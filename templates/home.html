@@ -25,6 +25,7 @@
 <h1>Welcome, {{ current_user.name }}</h1>
 <div class="card-grid">
   {% if current_user.role == 'resident' %}
+    <a class="tile" href="{{ url_for('operations.approvals_page') }}"><strong>Visitor approvals</strong><span>Respond to walk-in requests for your flat</span></a>
     <a class="tile" href="{{ url_for('operations.invite_page') }}"><strong>Invite a visitor</strong><span>Register an expected arrival</span></a>
     <a class="tile" href="{{ url_for('maintenance.complaint_new') }}"><strong>Raise a complaint</strong><span>Plumbing, electrical, carpentry…</span></a>
     <a class="tile" href="{{ url_for('maintenance.complaint_list') }}"><strong>My complaints</strong><span>Track status</span></a>
@@ -32,8 +33,6 @@
     <a class="tile" href="{{ url_for('maintenance.payment_history') }}"><strong>Payment history</strong><span>Receipts</span></a>
   {% elif current_user.role == 'staff' %}
     <a class="tile" href="{{ url_for('maintenance.complaint_list') }}"><strong>My assigned jobs</strong><span>Update status</span></a>
-  {% elif current_user.role == 'guard' %}
-    <a class="tile" href="{{ url_for('operations.check_in_page') }}"><strong>Guard dashboard</strong><span>Manage permissions, arrivals and visitor history</span></a>
   {% else %}
     <p class="muted">The helpdesk and billing module isn't available for your role.</p>
   {% endif %}

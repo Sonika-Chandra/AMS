@@ -7,5 +7,6 @@ from models.billing import Bill, BillItem, Payment, Receipt, BillStatus, ItemTyp
 from models.community import CommunityEvent, CommunityStall, VisitorCount  # noqa: F401
 from community_notice import CommunityAnnouncement, CommunityAttachment  # noqa: F401
 
-from models.gate import GateLog, Visitor  # noqa: F401
+from models.gate import GateLog, Visitor, VisitorApproval, VisitorPermission  # noqa: F401
 from models.staff import MaintenanceContact  # noqa: F401  (Person 3: staff dashboard)
+from models.guard import EmergencyIncident, PatrolLog  # noqa: F401

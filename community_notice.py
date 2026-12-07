@@ -46,6 +46,11 @@ class CommunityAttachment(db.Model):
 def create_community_notice(*, admin_role):
     bp = Blueprint("community_notice", __name__, url_prefix="/community-notice-board")
 
+    @bp.before_request
+    def restrict_guard_access():
+        if current_user.is_authenticated and current_user.role == "guard":
+            abort(403)
+
     def verify_admin_request():
         if current_user.role != admin_role:
             abort(403)
